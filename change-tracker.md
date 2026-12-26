@@ -1,5 +1,12 @@
 # Change Tracker
 
+## 2026-12-26 - Version 1.3.4: CI Workflow, Unit Tests & Main Branch Protection
+- **Refs:** #1 (`No CI configured`), #2 (`Default branch 'main' is not protected`), #3 (`No test files found`)
+- **Fix (#3):** Extracted pure `AudioDevice`, `VersionComparator`, and `FallbackSelector` logic into `src/AudioGuardLogic.swift`, updated `build.sh` and `install.sh` to compile `src/*.swift`, and added `tests/AudioGuardTests.swift` + `tests/run_tests.sh`.
+- **Fix (#1):** Added `.github/workflows/ci.yml` running `./tests/run_tests.sh` and `./build.sh` on `macos-latest` for pushes and PRs targeting `main`.
+- **Fix (#2):** Enabled GitHub branch protection on `main` requiring `build-and-test` status checks on PRs and blocking force pushes/deletions (`enforce_admins: false`).
+- **Validation:** `./tests/run_tests.sh` passed, `./build.sh` & `codesign -v` passed, installed to `/Applications/AudioGuard.app`, CI run verified green.
+
 ## 2026-12-26 - Version 1.3.3: Listener Fan-out, Single Disconnect Revert & Fallback Chain
 - **Refs:** #4 (`[AUD-001]`), #5 (`[AUD-002]`), #6 (`[AUD-003]`)
 - **Fix (#4):** Converted `AudioManager` callbacks (`onDevicesChanged`, `onDefaultOutputChanged`, `onDefaultInputChanged`, `onVolumeChanged`) from single closures to arrays so `AppDelegate` no longer overwrites `AudioGuardEngine`'s floating HUD and fast ~200 ms fallback-blocking handlers.

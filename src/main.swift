@@ -3,27 +3,6 @@ import CoreAudio
 import UserNotifications
 import ServiceManagement
 
-// MARK: - Audio Device Model
-struct AudioDevice: Identifiable, Hashable {
-    let id: AudioObjectID
-    let name: String
-    let uid: String
-    let isInput: Bool
-    let isOutput: Bool
-    let isVirtual: Bool
-    
-    static func detectIsVirtual(name: String, uid: String) -> Bool {
-        let n = name.lowercased()
-        let u = uid.lowercased()
-        return u.contains("jump") || u.contains("teams") || u.contains("zoom") ||
-               u.contains("loopback") || u.contains("blackhole") || u.contains("soundflower") ||
-               u.contains("parrot") || u.contains("null") ||
-               n.contains("jump desktop") || n.contains("microsoft teams") ||
-               n.contains("zoom") || n.contains("virtual") || n.contains("loopback") ||
-               n.contains("blackhole") || n.contains("soundflower") || n.contains("parrot")
-    }
-}
-
 // MARK: - Audio Manager (CoreAudio Bridge)
 class AudioManager {
     static let shared = AudioManager()
@@ -695,50 +674,25 @@ class AudioGuardEngine {
     func fallbackOutputDevice(from allDevices: [AudioDevice]? = nil) -> AudioDevice? {
         let devices = allDevices ?? AudioManager.shared.getAllDevices()
         let outputs = devices.filter { $0.isOutput }
-        
-        // 1. Saved preferred output if connected
-        if let prefUID = preferredOutputUID,
-           let pref = outputs.first(where: { $0.uid == prefUID }) {
-            return pref
-        }
-        // 2. Last non-virtual output if connected, unguarded, and visible
-        if let lastUID = lastNonVirtualOutputUID,
-           let last = outputs.first(where: { $0.uid == lastUID && !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) }) {
-            return last
-        }
-        // 3. First non-guarded, non-hidden real (non-virtual) output
-        if let real = outputs.first(where: { !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) && !$0.isVirtual }) {
-            return real
-        }
-        // 4. First non-guarded, non-hidden output (e.g. Loopback)
-        if let visible = outputs.first(where: { !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) }) {
-            return visible
-        }
-        // 5. Last resort: any connected non-guarded output
-        return outputs.first(where: { !isGuarded(uid: $0.uid) })
+        return FallbackSelector.orderedFallbackOutputs(
+            outputs: outputs,
+            preferredOutputUID: preferredOutputUID,
+            lastNonVirtualOutputUID: lastNonVirtualOutputUID,
+            guardedUIDs: guardedDeviceUIDs,
+            hiddenOutputUIDs: hiddenOutputUIDs
+        ).first
     }
     
     func revertToPreferred(reason: String) {
         let allDevices = AudioManager.shared.getAllDevices()
         let outputs = allDevices.filter { $0.isOutput }
-        
-        var candidates: [AudioDevice] = []
-        var seenUIDs = Set<String>()
-        func addCandidate(_ device: AudioDevice?) {
-            guard let dev = device, !seenUIDs.contains(dev.uid) else { return }
-            seenUIDs.insert(dev.uid)
-            candidates.append(dev)
-        }
-        
-        if let prefUID = preferredOutputUID {
-            addCandidate(outputs.first(where: { $0.uid == prefUID }))
-        }
-        if let lastUID = lastNonVirtualOutputUID {
-            addCandidate(outputs.first(where: { $0.uid == lastUID && !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) }))
-        }
-        outputs.filter { !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) && !$0.isVirtual }.forEach(addCandidate)
-        outputs.filter { !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) }.forEach(addCandidate)
-        outputs.filter { !isGuarded(uid: $0.uid) }.forEach(addCandidate)
+        let candidates = FallbackSelector.orderedFallbackOutputs(
+            outputs: outputs,
+            preferredOutputUID: preferredOutputUID,
+            lastNonVirtualOutputUID: lastNonVirtualOutputUID,
+            guardedUIDs: guardedDeviceUIDs,
+            hiddenOutputUIDs: hiddenOutputUIDs
+        )
         
         for candidate in candidates {
             if AudioManager.shared.setDefaultOutputDevice(uid: candidate.uid) {
@@ -784,7 +738,7 @@ class UpdateManager {
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.3"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.4"
     }
     
     func startPeriodicChecks() {
@@ -891,17 +845,7 @@ class UpdateManager {
     }
     
     private func isVersion(_ remote: String, newerThan current: String) -> Bool {
-        let rParts = remote.split(separator: ".").compactMap { Int($0) }
-        let cParts = current.split(separator: ".").compactMap { Int($0) }
-        
-        let maxLen = max(rParts.count, cParts.count)
-        for i in 0..<maxLen {
-            let r = i < rParts.count ? rParts[i] : 0
-            let c = i < cParts.count ? cParts[i] : 0
-            if r > c { return true }
-            if r < c { return false }
-        }
-        return false
+        return VersionComparator.isVersion(remote, newerThan: current)
     }
     
     func performUpdate() {

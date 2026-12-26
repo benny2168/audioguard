@@ -37,7 +37,6 @@ else
     curl -fsSL "https://github.com/benny2168/audioguard/archive/refs/heads/main.tar.gz" | tar -xzf - -C "${SRC_DIR}" --strip-components=1
 fi
 
-SRC_FILE="${SRC_DIR}/src/main.swift"
 PLIST_FILE="${SRC_DIR}/src/Info.plist"
 ICON_FILE="${SRC_DIR}/src/AppIcon.icns"
 
@@ -52,7 +51,7 @@ if [ -f "${ICON_FILE}" ]; then
 fi
 
 # 4. Compile Swift Binary
-swiftc -O "${SRC_FILE}" \
+swiftc -O "${SRC_DIR}"/src/*.swift \
     -o "${TEMP_DIR}/${APP_NAME}.app/Contents/MacOS/${APP_NAME}" \
     -framework Cocoa \
     -framework CoreAudio \

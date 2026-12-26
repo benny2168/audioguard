@@ -1,10 +1,11 @@
 # Current State
 
 ## Active Status
-- Version: 1.3.3
+- Version: 1.3.4
 - Repository: `benny2168/audioguard`
 - Deployed on: Mac Studio (Apple M2 Max, macOS 26.3)
 - Application Path: `/Applications/AudioGuard.app`
+- CI: GitHub Actions (`macos-latest`, `build-and-test` job) + `main` branch protection enabled
 
 ## What is Working
 - Complete Menu Bar sound controller with interactive volume slider and mute toggle.
@@ -22,4 +23,5 @@
 - Menu bar listener arrays so `AudioGuardEngine` and `AppDelegate` both receive output/volume events (floating HUD + fast ~200 ms fallback blocking).
 - Single revert + notification on guarded session disconnect; `Auto-Revert on App Disconnect` toggle honored even while `Block Guarded Drivers as Auto-Fallback` is enabled.
 - Multi-step fallback chain when `preferredOutputUID` is disconnected (preferred → last non-virtual → visible real output → visible output → any unguarded output), with one-shot failure notification and accurate menu status.
+- Unit test suite (`tests/run_tests.sh`, `tests/AudioGuardTests.swift`) covering virtual driver detection, version comparison, and fallback output selection (`src/AudioGuardLogic.swift`).
 - Tested and running live in the macOS Menu Bar.

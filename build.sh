@@ -9,7 +9,7 @@ if [ -f "src/AppIcon.icns" ]; then
     cp src/AppIcon.icns build/AudioGuard.app/Contents/Resources/AppIcon.icns
 fi
 
-swiftc -O src/main.swift \
+swiftc -O src/*.swift \
     -o build/AudioGuard.app/Contents/MacOS/AudioGuard \
     -framework Cocoa \
     -framework CoreAudio \
