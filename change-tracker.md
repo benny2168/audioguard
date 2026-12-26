@@ -1,5 +1,12 @@
 # Change Tracker
 
+## 2026-12-26 - Version 1.3.6: Volume Unmute, Listener Cleanup & Device Cache
+- **Refs:** #8 (`[AUD-005]`), #9 (`[AUD-006]`), #10 (`[AUD-007]`)
+- **Fix (#8):** Removed cached `AudioManager.isMuted` in favor of live `getVolume().isMuted` in `setVolume(_:)`, and updated `sliderChanged(_:)` to refresh controls via `updateVolumeControls(vol:muted:)`.
+- **Fix (#9):** Stored `volumeListenerBlock` and `muteListenerBlock` on `AudioManager` and added `removeOutputDeviceListeners()` before attaching listeners to a new `currentOutputID`.
+- **Fix (#10):** Added `cachedDevices` in `AudioManager.getAllDevices()` invalidated on `kAudioHardwarePropertyDevices`, and removed the redundant 2 s `updateStatusIcon()` timer.
+- **Validation:** `./tests/run_tests.sh`, `./build.sh`, `audit-security.mjs`, `audit-pii.mjs`, and local `/Applications/AudioGuard.app` install passed.
+
 ## 2026-12-26 - Version 1.3.5: Pinned Release Updater, SHA-256 Verification & Failure Recovery
 - **Refs:** #7 (`[AUD-004]`), #11 (`[AUD-008]`)
 - **Fix (#7):** Added `set -euo pipefail`, `trap` cleanup, `stderr` pipe capture, and `process.terminationHandler` to `UpdateManager.performUpdate()` so failed downloads or installs reset `isUpdating = false`, refresh the menu, and show an error alert instead of staying stuck on "Installing...".
