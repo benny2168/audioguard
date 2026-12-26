@@ -81,3 +81,99 @@ enum FallbackSelector {
         return candidates
     }
 }
+
+// MARK: - Release Metadata & Integrity Parsing
+struct UpdateReleaseInfo: Equatable {
+    let tagName: String
+    let version: String
+    let tarballURL: URL
+    let checksumURL: URL
+}
+
+enum UpdateReleaseParser {
+    /// Parses a GitHub `/releases/latest` JSON payload into a pinned release with tarball and SHA-256 asset URLs.
+    static func parseLatestRelease(from data: Data) -> UpdateReleaseInfo? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        if (json["draft"] as? Bool) == true || (json["prerelease"] as? Bool) == true {
+            return nil
+        }
+        guard let rawTag = json["tag_name"] as? String else {
+            return nil
+        }
+        let tagName = rawTag.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !tagName.isEmpty else { return nil }
+
+        let version = tagName.hasPrefix("v") || tagName.hasPrefix("V")
+            ? String(tagName.dropFirst())
+            : tagName
+        guard !version.isEmpty,
+              version.split(separator: ".").allSatisfy({ Int($0) != nil }) else {
+            return nil
+        }
+
+        guard let assets = json["assets"] as? [[String: Any]] else {
+            return nil
+        }
+
+        var tarballURL: URL?
+        var tarballName: String?
+        var checksumURL: URL?
+
+        for asset in assets {
+            guard let name = asset["name"] as? String,
+                  let urlStr = asset["browser_download_url"] as? String,
+                  let url = URL(string: urlStr),
+                  url.scheme?.lowercased() == "https" else {
+                continue
+            }
+            if name.hasSuffix(".tar.gz") && tarballURL == nil {
+                tarballURL = url
+                tarballName = name
+            } else if name.hasSuffix(".tar.gz.sha256") && checksumURL == nil {
+                checksumURL = url
+            }
+        }
+
+        // Prefer exact `<tarballName>.sha256` match if multiple assets exist
+        if let tName = tarballName {
+            for asset in assets {
+                if let name = asset["name"] as? String,
+                   name == "\(tName).sha256",
+                   let urlStr = asset["browser_download_url"] as? String,
+                   let url = URL(string: urlStr),
+                   url.scheme?.lowercased() == "https" {
+                    checksumURL = url
+                    break
+                }
+            }
+        }
+
+        guard let finalTarballURL = tarballURL, let finalChecksumURL = checksumURL else {
+            return nil
+        }
+
+        return UpdateReleaseInfo(
+            tagName: tagName,
+            version: version,
+            tarballURL: finalTarballURL,
+            checksumURL: finalChecksumURL
+        )
+    }
+
+    /// Extracts a 64-character lowercase hex SHA-256 digest from `shasum -a 256` output.
+    static func parseSHA256(from text: String) -> String? {
+        let token = text
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(whereSeparator: { $0.isWhitespace })
+            .first
+            .map { String($0).lowercased() }
+
+        guard let hex = token, hex.count == 64 else { return nil }
+        let isHex = hex.unicodeScalars.allSatisfy {
+            ($0 >= "0" && $0 <= "9") || ($0 >= "a" && $0 <= "f")
+        }
+        return isHex ? hex : nil
+    }
+}

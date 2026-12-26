@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify tag matches Info.plist version
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          TAG_VERSION="${TAG#v}"
+          PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" src/Info.plist)
+          if [ "${TAG_VERSION}" != "${PLIST_VERSION}" ]; then
+            echo "Tag ${TAG} (${TAG_VERSION}) does not match Info.plist version (${PLIST_VERSION})" >&2
+            exit 1
+          fi
+
+      - name: Run unit tests
+        run: ./tests/run_tests.sh
+
+      - name: Build AudioGuard.app
+        run: ./build.sh
+
+      - name: Package source archive and SHA-256 checksum
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          mkdir -p build/release
+          ASSET="AudioGuard-${TAG}-src.tar.gz"
+          git archive --format=tar.gz --prefix="audioguard-${VERSION}/" -o "build/release/${ASSET}" HEAD
+          (cd build/release && shasum -a 256 "${ASSET}" > "${ASSET}.sha256")
+          cat "build/release/${ASSET}.sha256"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ASSET="build/release/AudioGuard-${TAG}-src.tar.gz"
+          gh release create "${TAG}" "${ASSET}" "${ASSET}.sha256" \
+            --title "AudioGuard ${TAG}" \
+            --generate-notes

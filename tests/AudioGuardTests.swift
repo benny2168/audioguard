@@ -102,6 +102,76 @@ struct AudioGuardTestRunner {
             check(ordered.isEmpty, "Empty outputs should return empty candidates")
         }
 
+        // MARK: - Release Metadata & Checksum Parsing Tests
+        do {
+            let validJSON = """
+            {
+              "tag_name": "v1.3.5",
+              "draft": false,
+              "prerelease": false,
+              "assets": [
+                {
+                  "name": "AudioGuard-v1.3.5-src.tar.gz",
+                  "browser_download_url": "https://github.com/benny2168/audioguard/releases/download/v1.3.5/AudioGuard-v1.3.5-src.tar.gz"
+                },
+                {
+                  "name": "AudioGuard-v1.3.5-src.tar.gz.sha256",
+                  "browser_download_url": "https://github.com/benny2168/audioguard/releases/download/v1.3.5/AudioGuard-v1.3.5-src.tar.gz.sha256"
+                }
+              ]
+            }
+            """.data(using: .utf8)!
+            let parsed = UpdateReleaseParser.parseLatestRelease(from: validJSON)
+            check(parsed?.tagName == "v1.3.5", "Should parse tagName v1.3.5")
+            check(parsed?.version == "1.3.5", "Should strip leading v from version")
+            check(parsed?.tarballURL.absoluteString.hasSuffix(".tar.gz") == true, "Should extract tarball URL")
+            check(parsed?.checksumURL.absoluteString.hasSuffix(".tar.gz.sha256") == true, "Should extract checksum URL")
+        }
+
+        do {
+            let missingChecksumJSON = """
+            {
+              "tag_name": "v1.3.5",
+              "draft": false,
+              "prerelease": false,
+              "assets": [
+                {
+                  "name": "AudioGuard-v1.3.5-src.tar.gz",
+                  "browser_download_url": "https://github.com/benny2168/audioguard/releases/download/v1.3.5/AudioGuard-v1.3.5-src.tar.gz"
+                }
+              ]
+            }
+            """.data(using: .utf8)!
+            check(UpdateReleaseParser.parseLatestRelease(from: missingChecksumJSON) == nil, "Release without .sha256 asset must be rejected")
+        }
+
+        do {
+            let draftJSON = """
+            {
+              "tag_name": "v1.3.5",
+              "draft": true,
+              "prerelease": false,
+              "assets": [
+                {
+                  "name": "AudioGuard-v1.3.5-src.tar.gz",
+                  "browser_download_url": "https://github.com/benny2168/audioguard/releases/download/v1.3.5/AudioGuard-v1.3.5-src.tar.gz"
+                },
+                {
+                  "name": "AudioGuard-v1.3.5-src.tar.gz.sha256",
+                  "browser_download_url": "https://github.com/benny2168/audioguard/releases/download/v1.3.5/AudioGuard-v1.3.5-src.tar.gz.sha256"
+                }
+              ]
+            }
+            """.data(using: .utf8)!
+            check(UpdateReleaseParser.parseLatestRelease(from: draftJSON) == nil, "Draft release must be rejected")
+        }
+
+        do {
+            let sampleHash = String(repeating: "a1b2c3d4", count: 8)
+            check(UpdateReleaseParser.parseSHA256(from: "\(sampleHash.uppercased())  AudioGuard-v1.3.5-src.tar.gz\n") == sampleHash, "Should parse and lowercase valid SHA-256")
+            check(UpdateReleaseParser.parseSHA256(from: "not-a-hash  file.tar.gz") == nil, "Should reject non-hex SHA-256")
+        }
+
         if failures > 0 {
             fputs("❌ \(failures) test(s) failed\n", stderr)
             exit(1)

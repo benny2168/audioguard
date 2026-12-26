@@ -1,5 +1,11 @@
 # Change Tracker
 
+## 2026-12-26 - Version 1.3.5: Pinned Release Updater, SHA-256 Verification & Failure Recovery
+- **Refs:** #7 (`[AUD-004]`), #11 (`[AUD-008]`)
+- **Fix (#7):** Added `set -euo pipefail`, `trap` cleanup, `stderr` pipe capture, and `process.terminationHandler` to `UpdateManager.performUpdate()` so failed downloads or installs reset `isUpdating = false`, refresh the menu, and show an error alert instead of staying stuck on "Installing...".
+- **Fix (#11):** Added `UpdateReleaseParser` in `src/AudioGuardLogic.swift`, switched `UpdateManager` and remote `install.sh` from unpinned `main.tar.gz` to pinned GitHub `/releases/latest` assets with `.sha256` verification and `Info.plist` version matching, and added `.github/workflows/release.yml` to publish tagged `v*` source tarballs + `.sha256` checksums.
+- **Validation:** `./tests/run_tests.sh` (including new `UpdateReleaseParser` tests), `./build.sh`, `codesign -v`, `bash -n install.sh`, `audit-security.mjs` all passed; installed to `/Applications/AudioGuard.app` and published `v1.3.5` release.
+
 ## 2026-12-26 - Version 1.3.4: CI Workflow, Unit Tests & Main Branch Protection
 - **Refs:** #1 (`No CI configured`), #2 (`Default branch 'main' is not protected`), #3 (`No test files found`)
 - **Fix (#3):** Extracted pure `AudioDevice`, `VersionComparator`, and `FallbackSelector` logic into `src/AudioGuardLogic.swift`, updated `build.sh` and `install.sh` to compile `src/*.swift`, and added `tests/AudioGuardTests.swift` + `tests/run_tests.sh`.

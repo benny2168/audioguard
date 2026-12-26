@@ -732,13 +732,14 @@ class UpdateManager {
     
     var onUpdateStatusChanged: (() -> Void)?
     
-    private(set) var availableUpdateVersion: String? = nil
+    private(set) var availableRelease: UpdateReleaseInfo? = nil
+    var availableUpdateVersion: String? { availableRelease?.version }
     private(set) var isChecking: Bool = false
     private(set) var isUpdating: Bool = false
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.4"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.5"
     }
     
     func startPeriodicChecks() {
@@ -758,34 +759,34 @@ class UpdateManager {
         isChecking = true
         onUpdateStatusChanged?()
         
-        fetchRemoteVersion { [weak self] remoteVer in
+        fetchRemoteRelease { [weak self] release in
             guard let self = self else { return }
             
             DispatchQueue.main.async {
                 self.isChecking = false
                 self.lastCheckTime = Date()
                 
-                guard let remoteVersion = remoteVer else {
+                guard let remoteRelease = release else {
                     self.onUpdateStatusChanged?()
                     if !silent {
-                        self.showErrorAlert(message: "Could not connect to GitHub to check for updates.")
+                        self.showErrorAlert(message: "Could not fetch release information from GitHub.")
                     }
                     completion?(false, nil)
                     return
                 }
                 
-                let hasUpdate = self.isVersion(remoteVersion, newerThan: self.currentVersion)
-                self.availableUpdateVersion = hasUpdate ? remoteVersion : nil
+                let hasUpdate = self.isVersion(remoteRelease.version, newerThan: self.currentVersion)
+                self.availableRelease = hasUpdate ? remoteRelease : nil
                 self.onUpdateStatusChanged?()
                 
                 if hasUpdate {
                     if silent {
                         self.sendNotification(
                             title: "AudioGuard Update Available",
-                            body: "Version \(remoteVersion) is ready. Click the AudioGuard menu bar icon to install."
+                            body: "Version \(remoteRelease.version) is ready. Click the AudioGuard menu bar icon to install."
                         )
                     } else {
-                        self.showUpdateAvailableAlert(newVersion: remoteVersion)
+                        self.showUpdateAvailableAlert(newVersion: remoteRelease.version)
                     }
                 } else {
                     if !silent {
@@ -793,14 +794,13 @@ class UpdateManager {
                     }
                 }
                 
-                completion?(hasUpdate, remoteVersion)
+                completion?(hasUpdate, remoteRelease.version)
             }
         }
     }
     
-    private func fetchRemoteVersion(completion: @escaping (String?) -> Void) {
-        // Method 1: Real-time GitHub Contents API (bypasses CDN cache)
-        let apiURL = URL(string: "https://api.github.com/repos/benny2168/audioguard/contents/src/Info.plist")!
+    private func fetchRemoteRelease(completion: @escaping (UpdateReleaseInfo?) -> Void) {
+        let apiURL = URL(string: "https://api.github.com/repos/benny2168/audioguard/releases/latest")!
         var request = URLRequest(url: apiURL)
         request.setValue("application/vnd.github.v3+json", forHTTPHeaderField: "Accept")
         request.setValue("AudioGuard-Updater", forHTTPHeaderField: "User-Agent")
@@ -808,38 +808,15 @@ class UpdateManager {
         request.timeoutInterval = 8.0
         
         let task = URLSession.shared.dataTask(with: request) { data, response, error in
-            if let data = data, error == nil,
-               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let base64 = json["content"] as? String {
-                let cleanBase64 = base64.replacingOccurrences(of: "\n", with: "").replacingOccurrences(of: "\r", with: "")
-                if let plistData = Data(base64Encoded: cleanBase64),
-                   let plist = (try? PropertyListSerialization.propertyList(from: plistData, options: [], format: nil)) as? [String: Any],
-                   let ver = plist["CFBundleShortVersionString"] as? String {
-                    completion(ver.trimmingCharacters(in: .whitespacesAndNewlines))
-                    return
-                }
-            }
-            
-            // Method 2: Fallback to Raw GitHub URL
-            let ts = Int(Date().timeIntervalSince1970)
-            guard let rawURL = URL(string: "https://raw.githubusercontent.com/benny2168/audioguard/main/src/Info.plist?ts=\(ts)") else {
+            guard error == nil,
+                  let httpResponse = response as? HTTPURLResponse,
+                  httpResponse.statusCode == 200,
+                  let data = data,
+                  let release = UpdateReleaseParser.parseLatestRelease(from: data) else {
                 completion(nil)
                 return
             }
-            var rawRequest = URLRequest(url: rawURL)
-            rawRequest.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-            rawRequest.timeoutInterval = 8.0
-            
-            let rawTask = URLSession.shared.dataTask(with: rawRequest) { rawData, _, _ in
-                if let rawData = rawData,
-                   let plist = (try? PropertyListSerialization.propertyList(from: rawData, options: [], format: nil)) as? [String: Any],
-                   let ver = plist["CFBundleShortVersionString"] as? String {
-                    completion(ver.trimmingCharacters(in: .whitespacesAndNewlines))
-                } else {
-                    completion(nil)
-                }
-            }
-            rawTask.resume()
+            completion(release)
         }
         task.resume()
     }
@@ -850,22 +827,83 @@ class UpdateManager {
     
     func performUpdate() {
         guard !isUpdating else { return }
+        guard let release = availableRelease else {
+            onUpdateStatusChanged?()
+            showErrorAlert(title: "Update Failed", message: "No verified release information is available. Please check for updates again.")
+            return
+        }
+
         isUpdating = true
         onUpdateStatusChanged?()
         
-        let versionText = availableUpdateVersion ?? "latest"
-        sendNotification(title: "Updating AudioGuard", body: "Installing v\(versionText)... AudioGuard will relaunch automatically.")
+        sendNotification(title: "Updating AudioGuard", body: "Installing v\(release.version)... AudioGuard will relaunch automatically.")
         
-        // Spawn detached installer script via Process using real-time repository archive
+        // Download pinned release tarball + .sha256, verify integrity and Info.plist version before running install.sh
         let script = """
+        set -euo pipefail
         TMPDIR=$(mktemp -d /tmp/audioguard_update.XXXXXX)
-        curl -fsSL "https://github.com/benny2168/audioguard/archive/refs/heads/main.tar.gz" | tar -xzf - -C "$TMPDIR" --strip-components=1
-        bash "$TMPDIR/install.sh"
-        rm -rf "$TMPDIR"
+        trap 'rm -rf "$TMPDIR"' EXIT
+
+        curl -fsSL "$TARBALL_URL" -o "$TMPDIR/release.tar.gz"
+        curl -fsSL "$CHECKSUM_URL" -o "$TMPDIR/release.tar.gz.sha256"
+
+        EXPECTED_SHA=$(awk '{print tolower($1)}' "$TMPDIR/release.tar.gz.sha256" | tr -d '[:space:]')
+        if [[ ! "$EXPECTED_SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Invalid SHA-256 checksum file." >&2
+            exit 1
+        fi
+        ACTUAL_SHA=$(shasum -a 256 "$TMPDIR/release.tar.gz" | awk '{print tolower($1)}')
+        if [[ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "SHA-256 checksum mismatch for release archive." >&2
+            exit 1
+        fi
+
+        mkdir -p "$TMPDIR/src"
+        tar -xzf "$TMPDIR/release.tar.gz" -C "$TMPDIR/src" --strip-components=1
+
+        ACTUAL_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$TMPDIR/src/src/Info.plist" 2>/dev/null || true)
+        if [[ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]]; then
+            echo "Version mismatch: expected $EXPECTED_VERSION, found ${ACTUAL_VERSION:-unknown}." >&2
+            exit 1
+        fi
+
+        bash "$TMPDIR/src/install.sh"
         """
+
+        let stderrPipe = Pipe()
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/bash")
         process.arguments = ["-c", script]
+
+        var env = ProcessInfo.processInfo.environment
+        env["TARBALL_URL"] = release.tarballURL.absoluteString
+        env["CHECKSUM_URL"] = release.checksumURL.absoluteString
+        env["EXPECTED_VERSION"] = release.version
+        process.environment = env
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = stderrPipe
+
+        process.terminationHandler = { [weak self] proc in
+            let errData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
+            let errText = String(data: errData, encoding: .utf8)?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.isUpdating = false
+                self.onUpdateStatusChanged?()
+
+                if proc.terminationStatus != 0 {
+                    let detail = errText.isEmpty
+                        ? "Installer exited with status \(proc.terminationStatus)."
+                        : String(errText.suffix(300))
+                    self.showErrorAlert(
+                        title: "Update Failed",
+                        message: "Could not install AudioGuard v\(release.version).\n\n\(detail)"
+                    )
+                }
+            }
+        }
         
         do {
             try process.run()
@@ -873,7 +911,7 @@ class UpdateManager {
             print("Failed to launch updater: \(error)")
             isUpdating = false
             onUpdateStatusChanged?()
-            showErrorAlert(message: "Could not run installer: \(error.localizedDescription)")
+            showErrorAlert(title: "Update Failed", message: "Could not run installer: \(error.localizedDescription)")
         }
     }
     
@@ -900,10 +938,10 @@ class UpdateManager {
         alert.runModal()
     }
     
-    private func showErrorAlert(message: String) {
+    private func showErrorAlert(title: String = "Update Check Failed", message: String) {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
-        alert.messageText = "Update Check Failed"
+        alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = .warning
         alert.addButton(withTitle: "OK")
