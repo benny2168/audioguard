@@ -28,10 +28,10 @@ struct AudioDevice: Identifiable, Hashable {
 class AudioManager {
     static let shared = AudioManager()
     
-    var onDevicesChanged: (() -> Void)?
-    var onDefaultOutputChanged: ((AudioDevice?) -> Void)?
-    var onDefaultInputChanged: ((AudioDevice?) -> Void)?
-    var onVolumeChanged: ((Float, Bool) -> Void)?
+    var onDevicesChanged: [() -> Void] = []
+    var onDefaultOutputChanged: [(AudioDevice?) -> Void] = []
+    var onDefaultInputChanged: [(AudioDevice?) -> Void] = []
+    var onVolumeChanged: [(Float, Bool) -> Void] = []
     
     private var currentOutputID: AudioObjectID = 0
     private var isMuted: Bool = false
@@ -280,7 +280,7 @@ class AudioManager {
         AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &defaultOutputAddr, DispatchQueue.main) { [weak self] _, _ in
             let outDev = self?.getDefaultOutputDevice()
             self?.attachOutputDeviceListeners(devID: outDev?.id ?? 0)
-            self?.onDefaultOutputChanged?(outDev)
+            self?.onDefaultOutputChanged.forEach { $0(outDev) }
         }
         
         var defaultInputAddr = AudioObjectPropertyAddress(
@@ -289,7 +289,8 @@ class AudioManager {
             mElement: kAudioObjectPropertyElementMain
         )
         AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &defaultInputAddr, DispatchQueue.main) { [weak self] _, _ in
-            self?.onDefaultInputChanged?(self?.getDefaultInputDevice())
+            let inDev = self?.getDefaultInputDevice()
+            self?.onDefaultInputChanged.forEach { $0(inDev) }
         }
         
         var devicesAddr = AudioObjectPropertyAddress(
@@ -298,7 +299,7 @@ class AudioManager {
             mElement: kAudioObjectPropertyElementMain
         )
         AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &devicesAddr, DispatchQueue.main) { [weak self] _, _ in
-            self?.onDevicesChanged?()
+            self?.onDevicesChanged.forEach { $0() }
         }
         
         if let outDev = getDefaultOutputDevice() {
@@ -318,7 +319,7 @@ class AudioManager {
         AudioObjectAddPropertyListenerBlock(devID, &volAddr, DispatchQueue.main) { [weak self] _, _ in
             guard let self = self else { return }
             let state = self.getVolume()
-            self.onVolumeChanged?(state.volume, state.isMuted)
+            self.onVolumeChanged.forEach { $0(state.volume, state.isMuted) }
         }
         
         var muteAddr = AudioObjectPropertyAddress(
@@ -329,7 +330,7 @@ class AudioManager {
         AudioObjectAddPropertyListenerBlock(devID, &muteAddr, DispatchQueue.main) { [weak self] _, _ in
             guard let self = self else { return }
             let state = self.getVolume()
-            self.onVolumeChanged?(state.volume, state.isMuted)
+            self.onVolumeChanged.forEach { $0(state.volume, state.isMuted) }
         }
     }
 }
@@ -554,6 +555,8 @@ class AudioGuardEngine {
     
     private(set) var activeGuardedDeviceName: String? = nil
     private var previouslyRunningGuardedUIDs: Set<String> = []
+    private var endedSessionSuppressedUIDs: Set<String> = []
+    private var hasNotifiedNoFallbackOutput: Bool = false
     
     func start() {
         // One-time migration for v1.3.1: remove audio utility / interface drivers (Dante DVS, Loopback, BlackHole) from guarded set if they were auto-added
@@ -588,11 +591,11 @@ class AudioGuardEngine {
             }
         }
         
-        AudioManager.shared.onDefaultOutputChanged = { [weak self] current in
+        AudioManager.shared.onDefaultOutputChanged.append { [weak self] current in
             self?.handleDefaultOutputChange(current: current)
         }
         
-        AudioManager.shared.onVolumeChanged = { volume, isMuted in
+        AudioManager.shared.onVolumeChanged.append { volume, isMuted in
             VolumeHUD.shared.show(volume: volume, isMuted: isMuted)
         }
         
@@ -635,6 +638,8 @@ class AudioGuardEngine {
         let previousRunning = previouslyRunningGuardedUIDs
         previouslyRunningGuardedUIDs = currentlyRunning
         activeGuardedDeviceName = activeName
+        // If a suppressed device started running again, clear its suppression so future disconnects are handled cleanly
+        endedSessionSuppressedUIDs.subtract(currentlyRunning)
         
         let currentDefault = AudioManager.shared.getDefaultOutputDevice()
         let currentDefaultIsGuarded = currentDefault != nil && isGuarded(uid: currentDefault!.uid)
@@ -644,14 +649,20 @@ class AudioGuardEngine {
         if !stoppedUIDs.isEmpty && currentDefaultIsGuarded {
             if let currentUID = currentDefault?.uid, stoppedUIDs.contains(currentUID) {
                 if autoRevertOnDisconnect {
+                    endedSessionSuppressedUIDs.remove(currentUID)
                     revertToPreferred(reason: "\(currentDefault?.name ?? "Remote app") session ended")
+                } else {
+                    endedSessionSuppressedUIDs.insert(currentUID)
                 }
+                return
             }
         }
         
         // Case 2: Default output is a guarded virtual driver that is NOT actively running
         if currentDefaultIsGuarded && blockVirtualAsFallback {
-            if let cur = currentDefault, !currentlyRunning.contains(cur.uid) {
+            if let cur = currentDefault,
+               !currentlyRunning.contains(cur.uid),
+               !endedSessionSuppressedUIDs.contains(cur.uid) {
                 revertToPreferred(reason: "Guarded driver \(cur.name) was idle")
             }
         }
@@ -661,28 +672,89 @@ class AudioGuardEngine {
         guard let current = current else { return }
         
         if !isGuarded(uid: current.uid) {
+            endedSessionSuppressedUIDs.removeAll()
             lastNonVirtualOutputUID = current.uid
         } else {
+            // Any other guarded device becoming default clears suppression for different UIDs
+            endedSessionSuppressedUIDs = endedSessionSuppressedUIDs.filter { $0 == current.uid }
             let isRunning = AudioManager.shared.isDeviceRunning(id: current.id)
-            if !isRunning && blockVirtualAsFallback {
+            if !isRunning && blockVirtualAsFallback && !endedSessionSuppressedUIDs.contains(current.uid) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
-                    self?.revertToPreferred(reason: "Prevented \(current.name) auto-fallback")
+                    guard let self = self else { return }
+                    guard let latest = AudioManager.shared.getDefaultOutputDevice(),
+                          latest.uid == current.uid,
+                          !AudioManager.shared.isDeviceRunning(id: latest.id),
+                          !self.endedSessionSuppressedUIDs.contains(latest.uid),
+                          self.blockVirtualAsFallback else { return }
+                    self.revertToPreferred(reason: "Prevented \(latest.name) auto-fallback")
                 }
             }
         }
     }
     
-    func revertToPreferred(reason: String) {
-        let targetUID = preferredOutputUID ?? lastNonVirtualOutputUID
-        guard let uid = targetUID else { return }
+    func fallbackOutputDevice(from allDevices: [AudioDevice]? = nil) -> AudioDevice? {
+        let devices = allDevices ?? AudioManager.shared.getAllDevices()
+        let outputs = devices.filter { $0.isOutput }
         
-        if AudioManager.shared.setDefaultOutputDevice(uid: uid) {
-            let targetDevice = AudioManager.shared.getAllDevices().first { $0.uid == uid }
-            let name = targetDevice?.name ?? "Preferred Speakers"
-            
-            if showNotifications {
-                sendNotification(title: "Audio Restored", body: "Switched back to \(name) (\(reason))")
+        // 1. Saved preferred output if connected
+        if let prefUID = preferredOutputUID,
+           let pref = outputs.first(where: { $0.uid == prefUID }) {
+            return pref
+        }
+        // 2. Last non-virtual output if connected, unguarded, and visible
+        if let lastUID = lastNonVirtualOutputUID,
+           let last = outputs.first(where: { $0.uid == lastUID && !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) }) {
+            return last
+        }
+        // 3. First non-guarded, non-hidden real (non-virtual) output
+        if let real = outputs.first(where: { !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) && !$0.isVirtual }) {
+            return real
+        }
+        // 4. First non-guarded, non-hidden output (e.g. Loopback)
+        if let visible = outputs.first(where: { !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) }) {
+            return visible
+        }
+        // 5. Last resort: any connected non-guarded output
+        return outputs.first(where: { !isGuarded(uid: $0.uid) })
+    }
+    
+    func revertToPreferred(reason: String) {
+        let allDevices = AudioManager.shared.getAllDevices()
+        let outputs = allDevices.filter { $0.isOutput }
+        
+        var candidates: [AudioDevice] = []
+        var seenUIDs = Set<String>()
+        func addCandidate(_ device: AudioDevice?) {
+            guard let dev = device, !seenUIDs.contains(dev.uid) else { return }
+            seenUIDs.insert(dev.uid)
+            candidates.append(dev)
+        }
+        
+        if let prefUID = preferredOutputUID {
+            addCandidate(outputs.first(where: { $0.uid == prefUID }))
+        }
+        if let lastUID = lastNonVirtualOutputUID {
+            addCandidate(outputs.first(where: { $0.uid == lastUID && !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) }))
+        }
+        outputs.filter { !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) && !$0.isVirtual }.forEach(addCandidate)
+        outputs.filter { !isGuarded(uid: $0.uid) && !isHiddenOutput(uid: $0.uid) }.forEach(addCandidate)
+        outputs.filter { !isGuarded(uid: $0.uid) }.forEach(addCandidate)
+        
+        for candidate in candidates {
+            if AudioManager.shared.setDefaultOutputDevice(uid: candidate.uid) {
+                hasNotifiedNoFallbackOutput = false
+                if showNotifications {
+                    let usedFallback = (preferredOutputUID != nil && candidate.uid != preferredOutputUID)
+                    let suffix = usedFallback ? " — preferred output not connected" : ""
+                    sendNotification(title: "Audio Restored", body: "Switched back to \(candidate.name) (\(reason)\(suffix))")
+                }
+                return
             }
+        }
+        
+        if !hasNotifiedNoFallbackOutput && showNotifications {
+            hasNotifiedNoFallbackOutput = true
+            sendNotification(title: "No Output Available", body: "Preferred output is disconnected and no fallback output could be set (\(reason)).")
         }
     }
     
@@ -712,7 +784,7 @@ class UpdateManager {
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.2"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.3"
     }
     
     func startPeriodicChecks() {
@@ -925,17 +997,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             self?.updateMenu()
         }
         
-        AudioManager.shared.onDevicesChanged = { [weak self] in
+        AudioManager.shared.onDevicesChanged.append { [weak self] in
             self?.updateMenu()
         }
-        AudioManager.shared.onDefaultOutputChanged = { [weak self] _ in
+        AudioManager.shared.onDefaultOutputChanged.append { [weak self] _ in
             self?.updateMenu()
             self?.updateStatusIcon()
         }
-        AudioManager.shared.onDefaultInputChanged = { [weak self] _ in
+        AudioManager.shared.onDefaultInputChanged.append { [weak self] _ in
             self?.updateMenu()
         }
-        AudioManager.shared.onVolumeChanged = { [weak self] vol, muted in
+        AudioManager.shared.onVolumeChanged.append { [weak self] vol, muted in
             self?.updateVolumeControls(vol: vol, muted: muted)
             self?.updateStatusIcon()
         }
@@ -998,10 +1070,21 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // -------------------------------------------------------------
         // 1. TOP ACTION: Switch to Preferred Audio Now (Command+R)
         // -------------------------------------------------------------
+        let allDevices = AudioManager.shared.getAllDevices()
         let targetUID = AudioGuardEngine.shared.preferredOutputUID
-        let targetDev = AudioManager.shared.getAllDevices().first { $0.uid == targetUID }
-        let targetName = targetDev?.name ?? "Preferred Device"
-        let restoreItem = NSMenuItem(title: "⚡ Switch to Preferred Audio (\(targetName))", action: #selector(restoreNow), keyEquivalent: "r")
+        let targetDev = allDevices.first { $0.uid == targetUID && $0.isOutput }
+        let preferredMissing = (targetUID != nil && targetDev == nil)
+        let restoreTitle: String
+        if let targetDev = targetDev {
+            restoreTitle = "⚡ Switch to Preferred Audio (\(targetDev.name))"
+        } else if let fallback = AudioGuardEngine.shared.fallbackOutputDevice(from: allDevices) {
+            restoreTitle = preferredMissing
+                ? "⚡ Switch to Fallback Audio (\(fallback.name) — Preferred disconnected)"
+                : "⚡ Switch to Preferred Audio (\(fallback.name))"
+        } else {
+            restoreTitle = "⚡ Switch to Preferred Audio (Not Connected)"
+        }
+        let restoreItem = NSMenuItem(title: restoreTitle, action: #selector(restoreNow), keyEquivalent: "r")
         restoreItem.target = self
         menu.addItem(restoreItem)
         
@@ -1029,6 +1112,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         } else if let cur = currentOut, AudioGuardEngine.shared.isGuarded(uid: cur.uid) {
             statusTitle = "🟡 Guarded Driver Active: \(cur.name)"
+        } else if preferredMissing {
+            statusTitle = "🟠 Preferred output not connected — pick one"
         } else {
             statusTitle = "🟢 AudioGuard: Active & Guarding"
         }
@@ -1045,7 +1130,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         outHeader.isEnabled = false
         menu.addItem(outHeader)
         
-        let allDevices = AudioManager.shared.getAllDevices()
         let outDevices = allDevices.filter { $0.isOutput }
         let visibleOutDevices = outDevices.filter { !AudioGuardEngine.shared.isHiddenOutput(uid: $0.uid) }
         

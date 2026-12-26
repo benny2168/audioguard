@@ -1,5 +1,12 @@
 # Change Tracker
 
+## 2026-12-26 - Version 1.3.3: Listener Fan-out, Single Disconnect Revert & Fallback Chain
+- **Refs:** #4 (`[AUD-001]`), #5 (`[AUD-002]`), #6 (`[AUD-003]`)
+- **Fix (#4):** Converted `AudioManager` callbacks (`onDevicesChanged`, `onDefaultOutputChanged`, `onDefaultInputChanged`, `onVolumeChanged`) from single closures to arrays so `AppDelegate` no longer overwrites `AudioGuardEngine`'s floating HUD and fast ~200 ms fallback-blocking handlers.
+- **Fix (#5):** Returned after Case 1 in `pollGuardedDevices()` to prevent double revert/notifications when a guarded session ends, and tracked `endedSessionSuppressedUIDs` so disabling `Auto-Revert on App Disconnect` is honored even while `Block Guarded Drivers as Auto-Fallback` is enabled.
+- **Fix (#6):** Added ordered fallback output resolution (`preferredOutputUID` → `lastNonVirtualOutputUID` → visible real output → visible output → any unguarded output) with a one-shot failure notification, plus updated menu title and status line (`🟠 Preferred output not connected — pick one`) when the saved preferred output is missing.
+- **Validation:** Built cleanly with `./build.sh`, verified signature with `codesign -v build/AudioGuard.app`, installed to `/Applications/AudioGuard.app`.
+
 ## 2026-09-15 - Version 1.3.2: Direct Git Archive Tarball Updater
 - **Fix:** Switched one-click installer and background updater to download the live GitHub repository archive tarball (`main.tar.gz`), eliminating raw Fastly CDN caching delays completely.
 

@@ -1,7 +1,7 @@
 # Current State
 
 ## Active Status
-- Version: 1.3.2
+- Version: 1.3.3
 - Repository: `benny2168/audioguard`
 - Deployed on: Mac Studio (Apple M2 Max, macOS 26.3)
 - Application Path: `/Applications/AudioGuard.app`
@@ -19,4 +19,7 @@
 - Dynamic virtual driver discovery and multi-select guarding submenu.
 - Automatic reversion on session disconnect and fallback prevention.
 - Launch at login and macOS User Notifications.
+- Menu bar listener arrays so `AudioGuardEngine` and `AppDelegate` both receive output/volume events (floating HUD + fast ~200 ms fallback blocking).
+- Single revert + notification on guarded session disconnect; `Auto-Revert on App Disconnect` toggle honored even while `Block Guarded Drivers as Auto-Fallback` is enabled.
+- Multi-step fallback chain when `preferredOutputUID` is disconnected (preferred → last non-virtual → visible real output → visible output → any unguarded output), with one-shot failure notification and accurate menu status.
 - Tested and running live in the macOS Menu Bar.
