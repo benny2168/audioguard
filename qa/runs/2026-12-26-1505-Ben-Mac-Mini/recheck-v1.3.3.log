@@ -1,0 +1,191 @@
+[T 1798318991.927] HUD.show called vol=0.4
+[T 1798318991.932] HUD.show called vol=0.4
+[T 1798318992.902] HUD.show called vol=0.44999996
+[T 1798318992.908] HUD.show called vol=0.44999996
+[T 1798318993.876] HUD.show called vol=0.49999997
+[T 1798318993.881] HUD.show called vol=0.49999997
+[T 1798318997.846] engine.handleDefaultOutputChange Jump Desktop Microphone
+[T 1798318998.057] revertToPreferred(Prevented Jump Desktop Microphone auto-fallback)
+[T 1798318998.059] NOTIFY Audio Restored -> ROG PG248Q (Prevented Jump Desktop Microphone auto-fallback)
+[T 1798318998.064] engine.handleDefaultOutputChange ROG PG248Q
+[T 1798319000.439] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798319002.521] engine.handleDefaultOutputChange Jump Desktop Microphone
+[T 1798319002.734] revertToPreferred(Prevented Jump Desktop Microphone auto-fallback)
+[T 1798319002.737] NOTIFY Audio Restored -> Mac mini Speakers (Prevented Jump Desktop Microphone auto-fallback)
+[T 1798319002.742] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798319007.179] engine.handleDefaultOutputChange Jump Desktop Microphone
+[T 1798319007.388] revertToPreferred(Prevented Jump Desktop Microphone auto-fallback)
+[T 1798319007.390] NOTIFY Audio Restored -> Mac mini Speakers (Prevented Jump Desktop Microphone auto-fallback)
+[T 1798319007.394] engine.handleDefaultOutputChange Mac mini Speakers
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Fallback Audio (Mac mini Speakers — Preferred disconnected) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.50 label='50%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟠 Preferred output not connected — pick one
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [x] 🔊 Mac mini Speakers
+[QA] 9 [ ] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [ ] 🎙️ Capture Inactive
+[QA] 14 [x] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.3
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] press 'Block Guarded Drivers as Auto-Fallback'
+[T 1798319021.187] engine.handleDefaultOutputChange Jump Desktop Microphone
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Fallback Audio (Mac mini Speakers — Preferred disconnected) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.00 label='0%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟡 Guarded Driver Active: Jump Desktop Microphone
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [ ] 🔊 Mac mini Speakers
+[QA] 9 [x] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [ ] 🎙️ Capture Inactive
+[QA] 14 [x] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [ ] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.3
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] press 'Block Guarded Drivers as Auto-Fallback'
+[T 1798319024.444] revertToPreferred(Guarded driver Jump Desktop Microphone was idle)
+[T 1798319024.447] NOTIFY Audio Restored -> Mac mini Speakers (Guarded driver Jump Desktop Microphone was idle)
+[T 1798319024.452] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798319040.596] engine.handleDefaultOutputChange Jump Desktop Microphone
+[T 1798319046.946] revertToPreferred(Jump Desktop Microphone session ended)
+[T 1798319046.950] NOTIFY Audio Restored -> Mac mini Speakers (Jump Desktop Microphone session ended)
+[T 1798319046.960] engine.handleDefaultOutputChange Mac mini Speakers
+[QA] press 'Auto-Revert on App Disconnect'
+[T 1798319053.367] engine.handleDefaultOutputChange Jump Desktop Microphone
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Fallback Audio (Mac mini Speakers — Preferred disconnected) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.00 label='0%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟡 Guarded Driver Active: Jump Desktop Microphone
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [ ] 🔊 Mac mini Speakers
+[QA] 9 [x] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [ ] 🎙️ Capture Inactive
+[QA] 14 [x] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [ ] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.3
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] press 'Auto-Revert on App Disconnect'
+[T 1798319065.582] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798319067.706] engine.handleDefaultOutputChange Jump Desktop Microphone
+[T 1798319072.446] revertToPreferred(Jump Desktop Microphone session ended)
+[T 1798319072.449] NOTIFY Audio Restored -> Mac mini Speakers (Jump Desktop Microphone session ended)
+[T 1798319072.453] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798319084.616] engine.handleDefaultOutputChange ROG PG248Q
+[QA] press '⚡ Switch to Fallback Audio (ROG PG248Q — Preferred disconnected)'
+[T 1798319085.980] revertToPreferred(Manual switch triggered)
+[T 1798319085.988] NOTIFY Audio Restored -> ROG PG248Q (Manual switch triggered)

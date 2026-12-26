@@ -1,0 +1,94 @@
+--- /Users/benny2168/Antigravity/audioguard/src/main.swift	2026-12-26 14:51:38
++++ main.swift	2026-12-26 15:02:51
+@@ -403,6 +403,7 @@
+     }
+     
+     func show(volume: Float, isMuted: Bool) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] HUD.show called vol=\(volume)\n".data(using:.utf8)!); 
+         guard AudioGuardEngine.shared.showVolumeHUD else { return }
+         guard let panel = window, let screen = NSScreen.main else { return }
+         
+@@ -669,6 +670,7 @@
+     }
+     
+     private func handleDefaultOutputChange(current: AudioDevice?) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] engine.handleDefaultOutputChange \(current?.name ?? "nil")\n".data(using:.utf8)!); 
+         guard let current = current else { return }
+         
+         if !isGuarded(uid: current.uid) {
+@@ -719,6 +721,7 @@
+     }
+     
+     func revertToPreferred(reason: String) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] revertToPreferred(\(reason))\n".data(using:.utf8)!); 
+         let allDevices = AudioManager.shared.getAllDevices()
+         let outputs = allDevices.filter { $0.isOutput }
+         
+@@ -746,7 +749,7 @@
+                 if showNotifications {
+                     let usedFallback = (preferredOutputUID != nil && candidate.uid != preferredOutputUID)
+                     let suffix = usedFallback ? " — preferred output not connected" : ""
+-                    sendNotification(title: "Audio Restored", body: "Switched back to \(candidate.name) (\(reason)\(suffix))")
++                    FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] NOTIFY Audio Restored -> \(candidate.name) (\(reason))\n".data(using:.utf8)!); sendNotification(title: "Audio Restored", body: "Switched back to \(candidate.name) (\(reason)\(suffix))")
+                 }
+                 return
+             }
+@@ -754,7 +757,7 @@
+         
+         if !hasNotifiedNoFallbackOutput && showNotifications {
+             hasNotifiedNoFallbackOutput = true
+-            sendNotification(title: "No Output Available", body: "Preferred output is disconnected and no fallback output could be set (\(reason)).")
++            FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] NOTIFY No Output Available\n".data(using:.utf8)!); sendNotification(title: "No Output Available", body: "Preferred output is disconnected and no fallback output could be set (\(reason)).")
+         }
+     }
+     
+@@ -1018,6 +1021,7 @@
+         
+         updateMenu()
+         updateStatusIcon()
++        Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.qaPoll() }
+     }
+     
+     private func setupStatusItem() {
+@@ -1480,6 +1484,41 @@
+         }
+     }
+     
++    func qaLog(_ m: String) { FileHandle.standardError.write("[QA] \(m)\n".data(using: .utf8)!) }
++    func qaDump(_ m: NSMenu, _ indent: String = "") {
++        for (i, it) in m.items.enumerated() {
++            if it.isSeparatorItem { qaLog("\(indent)\(i) ----"); continue }
++            var extra = ""
++            if let v = it.view { for sv in v.subviews { if let sl = sv as? NSSlider { extra += " slider=\(String(format: "%.2f", sl.doubleValue))" }; if let tf = sv as? NSTextField { extra += " label='\(tf.stringValue)'" } } }
++            qaLog("\(indent)\(i) [\(it.state == .on ? "x" : " ")]\(it.isEnabled ? "" : "(disabled)") \(it.title)\(it.keyEquivalent.isEmpty ? "" : " key=\(it.keyEquivalent)")\(extra)")
++            if let sub = it.submenu { qaDump(sub, indent + "    ") }
++        }
++    }
++    func qaFind(_ m: NSMenu, _ path: [String]) -> (NSMenu, Int)? {
++        guard let first = path.first, let idx = m.items.firstIndex(where: { $0.title.contains(first) }) else { return nil }
++        if path.count == 1 { return (m, idx) }
++        guard let sub = m.items[idx].submenu else { return nil }
++        return qaFind(sub, Array(path.dropFirst()))
++    }
++    func qaPoll() {
++        let f = "/private/tmp/claude-501/s/890755976153/scratchpad/mt3/cmd.txt"
++        guard let s = try? String(contentsOfFile: f, encoding: .utf8), !s.isEmpty else { return }
++        try? "".write(toFile: f, atomically: true, encoding: .utf8)
++        for line in s.split(separator: "\n") {
++            let parts = line.split(separator: " ", maxSplits: 1).map(String.init)
++            switch parts[0] {
++            case "dump": updateMenu(); qaLog("=== MENU"); qaDump(menu)
++            case "press": // press a>b>c  (title substrings)
++                let path = parts[1].components(separatedBy: ">")
++                if let (m, i) = qaFind(menu, path) { qaLog("press '\(m.items[i].title)'"); m.performActionForItem(at: i) } else { qaLog("NOT FOUND \(parts[1])") }
++            case "slider": // simulate dragging the menu slider to value
++                if let sl = volumeSlider { sl.doubleValue = Double(parts[1])!; sliderChanged(sl); qaLog("slider -> \(parts[1]); label='\(volumeLabel?.stringValue ?? "")'") }
++            case "mutebtn": toggleMute(); qaLog("mute button pressed")
++            default: qaLog("unknown \(line)")
++            }
++        }
++    }
++
+     @objc func quitApp() {
+         NSApplication.shared.terminate(nil)
+     }
