@@ -7,3 +7,10 @@
 
 ## What users will notice
 Nothing changed since the last QA (this is the first run). Once fixed: the volume HUD will appear, there will be one notification per session end, and the app will keep working when the preferred speakers are unplugged.
+
+## Live menu test (added)
+A test copy pressed its own menu items through AppKit (`performActionForItem`); see `live/menu-test-hook.diff` and `live/menu-test.log`.
+- Pass: output/input switching, Preferred Fallback Output/Input pickers, ⌘R (switches output + input), Hidden Outputs (hides from lists and pickers), Block toggle off/on, Notifications toggle, Guarded toggle, choosing a guarded driver as preferred (unguards it, by design).
+- Fail: #8 (slider leaves output muted after an outside mute). #6 seen again in the menu: no preferred item ticked, title says "(Preferred Device)", and status still says "Active & Guarding".
+- Seen once, not filed: the idle Jump mic reported `running=1` right after it became the default output, so AudioGuard left it alone. It switched back normally in 4 later tries.
+- Not tested: Check for Updates (opens a blocking alert on your screen), the updater install path (#7), and a real session ending (#5).

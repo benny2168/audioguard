@@ -1,0 +1,578 @@
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Preferred Device) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.71 label='71%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟢 AudioGuard: Active & Guarding
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [x] 🔊 Mac mini Speakers
+[QA] 9 [ ] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [ ] 🎙️ Capture Inactive
+[QA] 14 [x] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.2
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] slider -> 0.55; label='55%'
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Preferred Device) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.55 label='Muted'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟢 AudioGuard: Active & Guarding
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [x] 🔊 Mac mini Speakers
+[QA] 9 [ ] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [ ] 🎙️ Capture Inactive
+[QA] 14 [x] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.2
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] mute button pressed
+[QA] slider -> 0.6; label='60%'
+[QA] press '🔊 ROG PG248Q'
+[QA] press '🔊 Mac mini Speakers'
+[QA] press '🎙️ Capture Inactive'
+[QA] press '🔊 Mac mini Speakers'
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Mac mini Speakers) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.71 label='71%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟢 AudioGuard: Active & Guarding
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [x] 🔊 Mac mini Speakers
+[QA] 9 [ ] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [x] 🎙️ Capture Inactive
+[QA] 14 [ ] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [x] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.2
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] press '🎙️ Capture Inactive'
+[QA] press '⚡ Switch to Preferred Audio (Mac mini Speakers)'
+[T 1798317608.429] revertToPreferred(Manual switch triggered) target=BuiltInSpeakerDevice
+[T 1798317608.439] NOTIFY Audio Restored: Manual switch triggered
+[QA] press '🔊 ROG PG248Q'
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Mac mini Speakers) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.71 label='71%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟢 AudioGuard: Active & Guarding
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [x] 🔊 Mac mini Speakers
+[QA] 8 [ ] 📡 Jump Desktop Microphone
+[QA] 9 [ ] 📡 Jump Desktop Audio
+[QA] 10 ----
+[QA] 11 [ ](disabled) INPUT DEVICES
+[QA] 12 [x] 🎙️ Capture Inactive
+[QA] 13 [ ] 📡 Jump Desktop Microphone
+[QA] 14 [ ] 📡 Jump Desktop Audio
+[QA] 15 ----
+[QA] 16 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [x] 🔊 Mac mini Speakers
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 17 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 19 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [x] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 20 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 21 ----
+[QA] 22 [x] Auto-Revert on App Disconnect
+[QA] 23 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 24 [x] Show iOS-Style Floating Volume HUD
+[QA] 25 [x] Show Notifications on Revert
+[QA] 26 [x] Launch at Login
+[QA] 27 ----
+[QA] 28 [ ] Check for Updates...
+[QA] 29 [ ](disabled) AudioGuard v1.3.2
+[QA] 30 ----
+[QA] 31 [ ] Quit AudioGuard key=q
+[QA] press '🔊 ROG PG248Q'
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Mac mini Speakers) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.71 label='71%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟢 AudioGuard: Active & Guarding
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [x] 🔊 Mac mini Speakers
+[QA] 9 [ ] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [x] 🎙️ Capture Inactive
+[QA] 14 [ ] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [x] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.2
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] press '🔊 Mac mini Speakers'
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Mac mini Speakers) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.71 label='71%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟢 AudioGuard: Active & Guarding
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [ ] 📡 Jump Desktop Microphone
+[QA] 9 [ ] 📡 Jump Desktop Audio
+[QA] 10 ----
+[QA] 11 [ ](disabled) INPUT DEVICES
+[QA] 12 [x] 🎙️ Capture Inactive
+[QA] 13 [ ] 📡 Jump Desktop Microphone
+[QA] 14 [ ] 📡 Jump Desktop Audio
+[QA] 15 ----
+[QA] 16 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 17 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 19 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [x] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 20 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 21 ----
+[QA] 22 [x] Auto-Revert on App Disconnect
+[QA] 23 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 24 [x] Show iOS-Style Floating Volume HUD
+[QA] 25 [x] Show Notifications on Revert
+[QA] 26 [x] Launch at Login
+[QA] 27 ----
+[QA] 28 [ ] Check for Updates...
+[QA] 29 [ ](disabled) AudioGuard v1.3.2
+[QA] 30 ----
+[QA] 31 [ ] Quit AudioGuard key=q
+[QA] press '🔊 Mac mini Speakers'
+[QA] press 'Block Guarded Drivers as Auto-Fallback'
+[QA] press 'Block Guarded Drivers as Auto-Fallback'
+[QA] press 'Show Notifications on Revert'
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Mac mini Speakers) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.00 label='0%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🔵 Remote Desktop Session: Jump Desktop Microphone
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [ ] 🔊 Mac mini Speakers
+[QA] 9 [x] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [x] 🎙️ Capture Inactive
+[QA] 14 [ ] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [x] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [ ] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.2
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] press 'Show Notifications on Revert'
+[QA] press 'Auto-Revert on App Disconnect'
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Mac mini Speakers) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.00 label='0%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🔵 Remote Desktop Session: Jump Desktop Microphone
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [ ] 🔊 Mac mini Speakers
+[QA] 9 [x] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [x] 🎙️ Capture Inactive
+[QA] 14 [ ] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [x] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [ ] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.2
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] press 'Auto-Revert on App Disconnect'
+[QA] press 'Jump Desktop Microphone (In/Out)'
+[QA] press 'Jump Desktop Microphone (In/Out)'
+[QA] press '📡 Jump Desktop Audio'
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Jump Desktop Audio) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.00 label='0%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🔵 Remote Desktop Session: Jump Desktop Microphone
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [ ] 🔊 Mac mini Speakers
+[QA] 9 [x] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [x] 🎙️ Capture Inactive
+[QA] 14 [ ] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [x] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [ ] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.2
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] press '🔊 Mac mini Speakers'
+[QA] press 'Jump Desktop Audio (In/Out)'
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Mac mini Speakers) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.00 label='0%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🔵 Remote Desktop Session: Jump Desktop Microphone
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [ ] 🔊 Mac mini Speakers
+[QA] 9 [x] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [x] 🎙️ Capture Inactive
+[QA] 14 [ ] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [x] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.2
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Preferred Audio (Mac mini Speakers) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.00 label='0%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🔵 Remote Desktop Session: Jump Desktop Microphone
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [ ] 🔊 Mac mini Speakers
+[QA] 9 [x] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [x] 🎙️ Capture Inactive
+[QA] 14 [ ] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [x] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.2
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[T 1798317693.875] revertToPreferred(Guarded driver Jump Desktop Microphone was idle) target=BuiltInSpeakerDevice
+[T 1798317693.881] NOTIFY Audio Restored: Guarded driver Jump Desktop Microphone was idle
+[T 1798317720.875] revertToPreferred(Guarded driver Jump Desktop Microphone was idle) target=BuiltInSpeakerDevice
+[T 1798317720.881] NOTIFY Audio Restored: Guarded driver Jump Desktop Microphone was idle
+[T 1798317728.375] revertToPreferred(Guarded driver Jump Desktop Microphone was idle) target=BuiltInSpeakerDevice
+[T 1798317728.381] NOTIFY Audio Restored: Guarded driver Jump Desktop Microphone was idle
