@@ -3,6 +3,13 @@
 ## Overview
 AudioGuard is a native macOS menu bar utility written in Swift that monitors macOS CoreAudio routing, manages Jump Desktop virtual audio switching, and enforces user-defined fallback audio priorities.
 
+## Org & Deployment
+- Org: **Abraham (personal)**. Repo `benny2168/audioguard`; not an MTCD app, so no MTCD rules or keys apply.
+- No server deploy (no Portainer/Authentik/NPM). It installs locally on each Mac with `install.sh` or the in-app updater.
+
+## QA
+- Issue ID prefix: `AUD-` (for example `[AUD-001]`); continue numbering from the highest existing number.
+
 ## Architecture
 - `src/main.swift`: Core application containing CoreAudio event listeners, Jump Desktop streaming detection engine, and AppKit NSStatusItem menu bar UI.
 - `src/Info.plist`: Application bundle metadata (`LSUIElement = true`).
