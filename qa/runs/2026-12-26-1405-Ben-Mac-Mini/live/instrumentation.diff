@@ -1,0 +1,50 @@
+--- /Users/benny2168/Antigravity/audioguard/src/main.swift	2026-12-26 13:56:45
++++ main.swift	2026-12-26 14:21:37
+@@ -317,6 +317,7 @@
+         )
+         AudioObjectAddPropertyListenerBlock(devID, &volAddr, DispatchQueue.main) { [weak self] _, _ in
+             guard let self = self else { return }
++            FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] listener fired dev=\(devID)\n".data(using:.utf8)!); 
+             let state = self.getVolume()
+             self.onVolumeChanged?(state.volume, state.isMuted)
+         }
+@@ -328,6 +329,7 @@
+         )
+         AudioObjectAddPropertyListenerBlock(devID, &muteAddr, DispatchQueue.main) { [weak self] _, _ in
+             guard let self = self else { return }
++            FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] listener fired dev=\(devID)\n".data(using:.utf8)!); 
+             let state = self.getVolume()
+             self.onVolumeChanged?(state.volume, state.isMuted)
+         }
+@@ -402,6 +404,7 @@
+     }
+     
+     func show(volume: Float, isMuted: Bool) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] HUD.show called\n".data(using:.utf8)!); 
+         guard AudioGuardEngine.shared.showVolumeHUD else { return }
+         guard let panel = window, let screen = NSScreen.main else { return }
+         
+@@ -658,6 +661,7 @@
+     }
+     
+     private func handleDefaultOutputChange(current: AudioDevice?) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] engine.handleDefaultOutputChange\n".data(using:.utf8)!); 
+         guard let current = current else { return }
+         
+         if !isGuarded(uid: current.uid) {
+@@ -673,6 +677,7 @@
+     }
+     
+     func revertToPreferred(reason: String) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] revertToPreferred(\(reason)) target=\(preferredOutputUID ?? lastNonVirtualOutputUID ?? "nil")\n".data(using:.utf8)!); 
+         let targetUID = preferredOutputUID ?? lastNonVirtualOutputUID
+         guard let uid = targetUID else { return }
+         
+@@ -681,6 +686,7 @@
+             let name = targetDevice?.name ?? "Preferred Speakers"
+             
+             if showNotifications {
++                FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] NOTIFY Audio Restored: \(reason)\n".data(using:.utf8)!); 
+                 sendNotification(title: "Audio Restored", body: "Switched back to \(name) (\(reason))")
+             }
+         }
