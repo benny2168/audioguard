@@ -608,6 +608,10 @@ class AudioGuardEngine {
             self?.handleDefaultOutputChange(current: current)
         }
         
+        AudioManager.shared.onDefaultInputChanged.append { [weak self] current in
+            self?.handleDefaultInputChange(current: current)
+        }
+        
         AudioManager.shared.onVolumeChanged.append { volume, isMuted in
             VolumeHUD.shared.show(volume: volume, isMuted: isMuted)
         }
@@ -659,6 +663,7 @@ class AudioGuardEngine {
         
         // Case 1: A guarded virtual app just stopped running its stream
         let stoppedUIDs = previousRunning.subtracting(currentlyRunning)
+        var handledOutputStop = false
         if !stoppedUIDs.isEmpty && currentDefaultIsGuarded {
             if let currentUID = currentDefault?.uid, stoppedUIDs.contains(currentUID) {
                 if autoRevertOnDisconnect {
@@ -667,16 +672,32 @@ class AudioGuardEngine {
                 } else {
                     endedSessionSuppressedUIDs.insert(currentUID)
                 }
-                return
+                handledOutputStop = true
             }
         }
         
         // Case 2: Default output is a guarded virtual driver that is NOT actively running
-        if currentDefaultIsGuarded && blockVirtualAsFallback {
+        if !handledOutputStop && currentDefaultIsGuarded && blockVirtualAsFallback {
             if let cur = currentDefault,
                !currentlyRunning.contains(cur.uid),
                !endedSessionSuppressedUIDs.contains(cur.uid) {
                 revertToPreferred(reason: "Guarded driver \(cur.name) was idle")
+            }
+        }
+        
+        // Same guard for default input device
+        if let currentInput = AudioManager.shared.getDefaultInputDevice(), isGuarded(uid: currentInput.uid) {
+            if !stoppedUIDs.isEmpty && stoppedUIDs.contains(currentInput.uid) {
+                if autoRevertOnDisconnect {
+                    endedSessionSuppressedUIDs.remove(currentInput.uid)
+                    revertInputToPreferred(reason: "\(currentInput.name) session ended")
+                } else {
+                    endedSessionSuppressedUIDs.insert(currentInput.uid)
+                }
+            } else if blockVirtualAsFallback &&
+                      !currentlyRunning.contains(currentInput.uid) &&
+                      !endedSessionSuppressedUIDs.contains(currentInput.uid) {
+                revertInputToPreferred(reason: "Guarded driver \(currentInput.name) was idle")
             }
         }
     }
@@ -701,6 +722,32 @@ class AudioGuardEngine {
                           self.blockVirtualAsFallback else { return }
                     self.revertToPreferred(reason: "Prevented \(latest.name) auto-fallback")
                 }
+            }
+        }
+    }
+    
+    private func handleDefaultInputChange(current: AudioDevice?) {
+        guard let current = current, isGuarded(uid: current.uid) else { return }
+        let isRunning = AudioManager.shared.isDeviceRunning(id: current.id)
+        if !isRunning && blockVirtualAsFallback && !endedSessionSuppressedUIDs.contains(current.uid) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+                guard let self = self else { return }
+                guard let latest = AudioManager.shared.getDefaultInputDevice(),
+                      latest.uid == current.uid,
+                      !AudioManager.shared.isDeviceRunning(id: latest.id),
+                      !self.endedSessionSuppressedUIDs.contains(latest.uid),
+                      self.blockVirtualAsFallback else { return }
+                self.revertInputToPreferred(reason: "Prevented \(latest.name) auto-fallback")
+            }
+        }
+    }
+    
+    func revertInputToPreferred(reason: String) {
+        guard let inputUID = preferredInputUID else { return }
+        if AudioManager.shared.setDefaultInputDevice(uid: inputUID) {
+            if showNotifications {
+                let name = AudioManager.shared.getAllDevices().first(where: { $0.uid == inputUID })?.name ?? inputUID
+                sendNotification(title: "Input Restored", body: "Switched back to \(name) (\(reason))")
             }
         }
     }
@@ -773,7 +820,7 @@ class UpdateManager {
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.6"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.7"
     }
     
     func startPeriodicChecks() {

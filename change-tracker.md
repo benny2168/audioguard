@@ -1,5 +1,10 @@
 # Change Tracker
 
+## 2026-12-26 - Version 1.3.7: Automatic Preferred Fallback Input Guarding
+- **Refs:** #12 (`[AUD-009]`)
+- **Fix (#12):** Wired `AudioManager.shared.onDefaultInputChanged` to `AudioGuardEngine.handleDefaultInputChange(current:)`, extended `pollGuardedDevices()` to check `getDefaultInputDevice()` for guarded session-end and idle fallback, and added `revertInputToPreferred(reason:)` so `preferredInputUID` is automatically restored when a guarded virtual mic is idle or its session ends.
+- **Validation:** `./tests/run_tests.sh`, `./build.sh`, `audit-security.mjs`, `audit-pii.mjs`, and local `/Applications/AudioGuard.app` install passed.
+
 ## 2026-12-26 - Version 1.3.6: Volume Unmute, Listener Cleanup & Device Cache
 - **Refs:** #8 (`[AUD-005]`), #9 (`[AUD-006]`), #10 (`[AUD-007]`)
 - **Fix (#8):** Removed cached `AudioManager.isMuted` in favor of live `getVolume().isMuted` in `setVolume(_:)`, and updated `sliderChanged(_:)` to refresh controls via `updateVolumeControls(vol:muted:)`.
