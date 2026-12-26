@@ -1,0 +1,9 @@
+$ ./listener-remove-block   # current approach (stored Swift block)
+attached once: 2
+after detach: 2
+attach,detach,attach: 6
+
+$ ./listener-remove-proc    # C function-pointer API
+proc attached once: 2
+proc after detach: 0
+proc attach,detach,attach: 2

@@ -1,0 +1,1015 @@
+[T 1798329082.595] getAllDevices RESCAN
+[T 1798329084.121] revertInputToPreferred(Guarded driver Jump Desktop Microphone was idle) pref=nil
+[T 1798329085.622] revertInputToPreferred(Guarded driver Jump Desktop Microphone was idle) pref=nil
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Fallback Audio (Mac mini Speakers — Preferred disconnected) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.00 label='0%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🔵 Remote Desktop Session: Jump Desktop Audio
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [ ] 🔊 Mac mini Speakers
+[QA] 9 [ ] 📡 Jump Desktop Microphone
+[QA] 10 [x] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [ ] 🎙️ Capture Inactive
+[QA] 14 [x] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.7
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[T 1798329087.120] revertInputToPreferred(Guarded driver Jump Desktop Microphone was idle) pref=nil
+[T 1798329088.620] revertInputToPreferred(Guarded driver Jump Desktop Microphone was idle) pref=nil
+[T 1798329090.122] revertInputToPreferred(Guarded driver Jump Desktop Microphone was idle) pref=nil
+[T 1798329091.622] revertInputToPreferred(Guarded driver Jump Desktop Microphone was idle) pref=nil
+[QA] press '🎙️ Capture Inactive'
+[T 1798329093.121] revertInputToPreferred(Guarded driver Jump Desktop Microphone was idle) pref=AppleUSBAudioEngine:Glinet:Glinet Composite Device:CAFEBABE:4
+[T 1798329095.233] revertInputToPreferred(Prevented Jump Desktop Microphone auto-fallback) pref=AppleUSBAudioEngine:Glinet:Glinet Composite Device:CAFEBABE:4
+[T 1798329097.922] revertInputToPreferred(Prevented Jump Desktop Microphone auto-fallback) pref=AppleUSBAudioEngine:Glinet:Glinet Composite Device:CAFEBABE:4
+[T 1798329100.597] revertInputToPreferred(Prevented Jump Desktop Microphone auto-fallback) pref=AppleUSBAudioEngine:Glinet:Glinet Composite Device:CAFEBABE:4
+[T 1798329115.621] revertInputToPreferred(Jump Desktop Microphone session ended) pref=AppleUSBAudioEngine:Glinet:Glinet Composite Device:CAFEBABE:4
+[T 1798329124.622] revertInputToPreferred(Jump Desktop Microphone session ended) pref=AppleUSBAudioEngine:Glinet:Glinet Composite Device:CAFEBABE:4
+[QA] press 'Auto-Revert on App Disconnect'
+[QA] press 'Auto-Revert on App Disconnect'
+[T 1798329151.515] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798329151.627] revertInputToPreferred(Guarded driver Jump Desktop Microphone was idle) pref=AppleUSBAudioEngine:Glinet:Glinet Composite Device:CAFEBABE:4
+[T 1798329152.194] engine.handleDefaultOutputChange ROG PG248Q
+[T 1798329152.876] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798329153.550] engine.handleDefaultOutputChange ROG PG248Q
+[T 1798329154.221] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798329154.998] listener fired vol dev=99
+[T 1798329155.007] HUD.show called vol=0.49999997
+[T 1798329155.014] listener fired vol dev=99
+[T 1798329155.014] HUD.show called vol=0.49999997
+[T 1798329155.015] listener fired vol dev=99
+[T 1798329155.015] HUD.show called vol=0.49999997
+[T 1798329155.027] listener fired vol dev=99
+[T 1798329155.027] HUD.show called vol=0.49999997
+[T 1798329155.028] listener fired vol dev=99
+[T 1798329155.028] HUD.show called vol=0.49999997
+[T 1798329155.029] listener fired vol dev=99
+[T 1798329155.029] HUD.show called vol=0.49999997
+[T 1798329155.920] listener fired vol dev=99
+[T 1798329155.921] HUD.show called vol=0.6
+[T 1798329155.922] listener fired vol dev=99
+[T 1798329155.923] HUD.show called vol=0.6
+[T 1798329155.924] listener fired vol dev=99
+[T 1798329155.924] HUD.show called vol=0.6
+[T 1798329155.926] listener fired vol dev=99
+[T 1798329155.926] HUD.show called vol=0.6
+[T 1798329155.927] listener fired vol dev=99
+[T 1798329155.927] HUD.show called vol=0.6
+[T 1798329155.927] listener fired vol dev=99
+[T 1798329155.927] HUD.show called vol=0.6
+[T 1798329156.847] listener fired vol dev=99
+[T 1798329156.847] HUD.show called vol=0.70983946
+[T 1798329156.848] listener fired vol dev=99
+[T 1798329156.848] HUD.show called vol=0.70983946
+[T 1798329156.849] listener fired vol dev=99
+[T 1798329156.849] HUD.show called vol=0.70983946
+[T 1798329156.852] listener fired vol dev=99
+[T 1798329156.852] HUD.show called vol=0.70983946
+[T 1798329156.853] listener fired vol dev=99
+[T 1798329156.853] HUD.show called vol=0.70983946
+[T 1798329156.853] listener fired vol dev=99
+[T 1798329156.853] HUD.show called vol=0.70983946
+[T 1798329167.248] listener fired vol dev=99
+[T 1798329167.249] HUD.show called vol=0.6
+[T 1798329167.251] listener fired vol dev=99
+[T 1798329167.252] HUD.show called vol=0.6
+[T 1798329167.252] listener fired vol dev=99
+[T 1798329167.253] HUD.show called vol=0.6
+[T 1798329167.254] listener fired vol dev=99
+[T 1798329167.255] HUD.show called vol=0.6
+[T 1798329167.255] listener fired vol dev=99
+[T 1798329167.255] HUD.show called vol=0.6
+[T 1798329167.256] listener fired vol dev=99
+[T 1798329167.256] HUD.show called vol=0.6
+[T 1798329168.136] engine.handleDefaultOutputChange ROG PG248Q
+[T 1798329168.805] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798329169.507] listener fired vol dev=99
+[T 1798329169.508] HUD.show called vol=0.70983946
+[T 1798329169.510] listener fired vol dev=99
+[T 1798329169.510] HUD.show called vol=0.70983946
+[T 1798329169.511] listener fired vol dev=99
+[T 1798329169.511] HUD.show called vol=0.70983946
+[T 1798329169.512] listener fired vol dev=99
+[T 1798329169.512] HUD.show called vol=0.70983946
+[T 1798329169.513] listener fired vol dev=99
+[T 1798329169.513] HUD.show called vol=0.70983946
+[T 1798329169.513] listener fired vol dev=99
+[T 1798329169.513] HUD.show called vol=0.70983946
+[T 1798329169.514] listener fired vol dev=99
+[T 1798329169.514] HUD.show called vol=0.70983946
+[T 1798329169.514] listener fired vol dev=99
+[T 1798329169.514] HUD.show called vol=0.70983946
+[T 1798329170.395] engine.handleDefaultOutputChange ROG PG248Q
+[T 1798329171.071] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798329172.662] engine.handleDefaultOutputChange ROG PG248Q
+[T 1798329173.340] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798329180.460] listener fired vol dev=99
+[T 1798329180.461] HUD.show called vol=0.55000013
+[T 1798329180.464] listener fired vol dev=99
+[T 1798329180.464] HUD.show called vol=0.55000013
+[T 1798329180.465] listener fired vol dev=99
+[T 1798329180.465] HUD.show called vol=0.55000013
+[T 1798329180.466] listener fired vol dev=99
+[T 1798329180.466] HUD.show called vol=0.55000013
+[T 1798329180.466] listener fired vol dev=99
+[T 1798329180.467] HUD.show called vol=0.55000013
+[T 1798329180.467] listener fired vol dev=99
+[T 1798329180.467] HUD.show called vol=0.55000013
+[T 1798329180.469] listener fired vol dev=99
+[T 1798329180.469] HUD.show called vol=0.55000013
+[T 1798329180.470] listener fired vol dev=99
+[T 1798329180.470] HUD.show called vol=0.55000013
+[T 1798329180.470] listener fired vol dev=99
+[T 1798329180.471] HUD.show called vol=0.55000013
+[T 1798329180.471] listener fired vol dev=99
+[T 1798329180.471] HUD.show called vol=0.55000013
+[T 1798329180.471] listener fired vol dev=99
+[T 1798329180.472] HUD.show called vol=0.55000013
+[T 1798329180.472] listener fired vol dev=99
+[T 1798329180.472] HUD.show called vol=0.55000013
+[T 1798329181.371] listener fired vol dev=99
+[T 1798329181.372] HUD.show called vol=0.65
+[T 1798329181.372] listener fired vol dev=99
+[T 1798329181.373] HUD.show called vol=0.65
+[T 1798329181.373] listener fired vol dev=99
+[T 1798329181.373] HUD.show called vol=0.65
+[T 1798329181.374] listener fired vol dev=99
+[T 1798329181.374] HUD.show called vol=0.65
+[T 1798329181.375] listener fired vol dev=99
+[T 1798329181.375] HUD.show called vol=0.65
+[T 1798329181.375] listener fired vol dev=99
+[T 1798329181.375] HUD.show called vol=0.65
+[T 1798329181.377] listener fired vol dev=99
+[T 1798329181.377] HUD.show called vol=0.65
+[T 1798329181.377] listener fired vol dev=99
+[T 1798329181.377] HUD.show called vol=0.65
+[T 1798329181.378] listener fired vol dev=99
+[T 1798329181.378] HUD.show called vol=0.65
+[T 1798329181.378] listener fired vol dev=99
+[T 1798329181.378] HUD.show called vol=0.65
+[T 1798329181.379] listener fired vol dev=99
+[T 1798329181.379] HUD.show called vol=0.65
+[T 1798329181.379] listener fired vol dev=99
+[T 1798329181.379] HUD.show called vol=0.65
+[T 1798329182.254] engine.handleDefaultOutputChange ROG PG248Q
+[T 1798329182.923] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798329183.623] listener fired vol dev=99
+[T 1798329183.623] HUD.show called vol=0.51000005
+[T 1798329183.626] listener fired vol dev=99
+[T 1798329183.626] HUD.show called vol=0.51000005
+[T 1798329183.627] listener fired vol dev=99
+[T 1798329183.627] HUD.show called vol=0.51000005
+[T 1798329183.627] listener fired vol dev=99
+[T 1798329183.627] HUD.show called vol=0.51000005
+[T 1798329183.628] listener fired vol dev=99
+[T 1798329183.628] HUD.show called vol=0.51000005
+[T 1798329183.629] listener fired vol dev=99
+[T 1798329183.629] HUD.show called vol=0.51000005
+[T 1798329183.629] listener fired vol dev=99
+[T 1798329183.629] HUD.show called vol=0.51000005
+[T 1798329183.630] listener fired vol dev=99
+[T 1798329183.630] HUD.show called vol=0.51000005
+[T 1798329183.631] listener fired vol dev=99
+[T 1798329183.631] HUD.show called vol=0.51000005
+[T 1798329183.631] listener fired vol dev=99
+[T 1798329183.631] HUD.show called vol=0.51000005
+[T 1798329183.631] listener fired vol dev=99
+[T 1798329183.632] HUD.show called vol=0.51000005
+[T 1798329183.632] listener fired vol dev=99
+[T 1798329183.632] HUD.show called vol=0.51000005
+[T 1798329183.632] listener fired vol dev=99
+[T 1798329183.633] HUD.show called vol=0.51000005
+[T 1798329183.633] listener fired vol dev=99
+[T 1798329183.633] HUD.show called vol=0.51000005
+[T 1798329184.537] listener fired vol dev=99
+[T 1798329184.537] HUD.show called vol=0.61
+[T 1798329184.540] listener fired vol dev=99
+[T 1798329184.540] HUD.show called vol=0.61
+[T 1798329184.541] listener fired vol dev=99
+[T 1798329184.541] HUD.show called vol=0.61
+[T 1798329184.542] listener fired vol dev=99
+[T 1798329184.542] HUD.show called vol=0.61
+[T 1798329184.543] listener fired vol dev=99
+[T 1798329184.543] HUD.show called vol=0.61
+[T 1798329184.543] listener fired vol dev=99
+[T 1798329184.543] HUD.show called vol=0.61
+[T 1798329184.544] listener fired vol dev=99
+[T 1798329184.544] HUD.show called vol=0.61
+[T 1798329184.546] listener fired vol dev=99
+[T 1798329184.546] HUD.show called vol=0.61
+[T 1798329184.546] listener fired vol dev=99
+[T 1798329184.546] HUD.show called vol=0.61
+[T 1798329184.547] listener fired vol dev=99
+[T 1798329184.547] HUD.show called vol=0.61
+[T 1798329184.547] listener fired vol dev=99
+[T 1798329184.547] HUD.show called vol=0.61
+[T 1798329184.548] listener fired vol dev=99
+[T 1798329184.548] HUD.show called vol=0.61
+[T 1798329184.548] listener fired vol dev=99
+[T 1798329184.548] HUD.show called vol=0.61
+[T 1798329184.549] listener fired vol dev=99
+[T 1798329184.549] HUD.show called vol=0.61
+[T 1798329185.421] engine.handleDefaultOutputChange ROG PG248Q
+[T 1798329186.096] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798329186.807] listener fired vol dev=99
+[T 1798329186.808] HUD.show called vol=0.51999986
+[T 1798329186.809] listener fired vol dev=99
+[T 1798329186.809] HUD.show called vol=0.51999986
+[T 1798329186.809] listener fired vol dev=99
+[T 1798329186.810] HUD.show called vol=0.51999986
+[T 1798329186.810] listener fired vol dev=99
+[T 1798329186.810] HUD.show called vol=0.51999986
+[T 1798329186.811] listener fired vol dev=99
+[T 1798329186.811] HUD.show called vol=0.51999986
+[T 1798329186.811] listener fired vol dev=99
+[T 1798329186.812] HUD.show called vol=0.51999986
+[T 1798329186.812] listener fired vol dev=99
+[T 1798329186.812] HUD.show called vol=0.51999986
+[T 1798329186.812] listener fired vol dev=99
+[T 1798329186.813] HUD.show called vol=0.51999986
+[T 1798329186.813] listener fired vol dev=99
+[T 1798329186.813] HUD.show called vol=0.51999986
+[T 1798329186.814] listener fired vol dev=99
+[T 1798329186.814] HUD.show called vol=0.51999986
+[T 1798329186.814] listener fired vol dev=99
+[T 1798329186.814] HUD.show called vol=0.51999986
+[T 1798329186.815] listener fired vol dev=99
+[T 1798329186.815] HUD.show called vol=0.51999986
+[T 1798329186.815] listener fired vol dev=99
+[T 1798329186.815] HUD.show called vol=0.51999986
+[T 1798329186.815] listener fired vol dev=99
+[T 1798329186.816] HUD.show called vol=0.51999986
+[T 1798329186.816] listener fired vol dev=99
+[T 1798329186.816] HUD.show called vol=0.51999986
+[T 1798329186.816] listener fired vol dev=99
+[T 1798329186.816] HUD.show called vol=0.51999986
+[T 1798329187.721] listener fired vol dev=99
+[T 1798329187.721] HUD.show called vol=0.62
+[T 1798329187.725] listener fired vol dev=99
+[T 1798329187.725] HUD.show called vol=0.62
+[T 1798329187.726] listener fired vol dev=99
+[T 1798329187.726] HUD.show called vol=0.62
+[T 1798329187.726] listener fired vol dev=99
+[T 1798329187.727] HUD.show called vol=0.62
+[T 1798329187.727] listener fired vol dev=99
+[T 1798329187.727] HUD.show called vol=0.62
+[T 1798329187.728] listener fired vol dev=99
+[T 1798329187.728] HUD.show called vol=0.62
+[T 1798329187.729] listener fired vol dev=99
+[T 1798329187.729] HUD.show called vol=0.62
+[T 1798329187.729] listener fired vol dev=99
+[T 1798329187.729] HUD.show called vol=0.62
+[T 1798329187.729] listener fired vol dev=99
+[T 1798329187.730] HUD.show called vol=0.62
+[T 1798329187.730] listener fired vol dev=99
+[T 1798329187.730] HUD.show called vol=0.62
+[T 1798329187.730] listener fired vol dev=99
+[T 1798329187.730] HUD.show called vol=0.62
+[T 1798329187.731] listener fired vol dev=99
+[T 1798329187.731] HUD.show called vol=0.62
+[T 1798329187.731] listener fired vol dev=99
+[T 1798329187.731] HUD.show called vol=0.62
+[T 1798329187.732] listener fired vol dev=99
+[T 1798329187.732] HUD.show called vol=0.62
+[T 1798329187.732] listener fired vol dev=99
+[T 1798329187.732] HUD.show called vol=0.62
+[T 1798329187.732] listener fired vol dev=99
+[T 1798329187.732] HUD.show called vol=0.62
+[T 1798329188.610] engine.handleDefaultOutputChange ROG PG248Q
+[T 1798329189.278] engine.handleDefaultOutputChange Mac mini Speakers
+[T 1798329189.981] listener fired vol dev=99
+[T 1798329189.982] HUD.show called vol=0.53
+[T 1798329189.983] listener fired vol dev=99
+[T 1798329189.985] HUD.show called vol=0.53
+[T 1798329189.985] listener fired vol dev=99
+[T 1798329189.986] HUD.show called vol=0.53
+[T 1798329189.986] listener fired vol dev=99
+[T 1798329189.986] HUD.show called vol=0.53
+[T 1798329189.987] listener fired vol dev=99
+[T 1798329189.987] HUD.show called vol=0.53
+[T 1798329189.987] listener fired vol dev=99
+[T 1798329189.988] HUD.show called vol=0.53
+[T 1798329189.988] listener fired vol dev=99
+[T 1798329189.988] HUD.show called vol=0.53
+[T 1798329189.989] listener fired vol dev=99
+[T 1798329189.989] HUD.show called vol=0.53
+[T 1798329189.989] listener fired vol dev=99
+[T 1798329189.989] HUD.show called vol=0.53
+[T 1798329189.991] listener fired vol dev=99
+[T 1798329189.991] HUD.show called vol=0.53
+[T 1798329189.992] listener fired vol dev=99
+[T 1798329189.992] HUD.show called vol=0.53
+[T 1798329189.992] listener fired vol dev=99
+[T 1798329189.992] HUD.show called vol=0.53
+[T 1798329189.993] listener fired vol dev=99
+[T 1798329189.993] HUD.show called vol=0.53
+[T 1798329189.993] listener fired vol dev=99
+[T 1798329189.993] HUD.show called vol=0.53
+[T 1798329189.994] listener fired vol dev=99
+[T 1798329189.994] HUD.show called vol=0.53
+[T 1798329189.994] listener fired vol dev=99
+[T 1798329189.994] HUD.show called vol=0.53
+[T 1798329189.994] listener fired vol dev=99
+[T 1798329189.995] HUD.show called vol=0.53
+[T 1798329189.995] listener fired vol dev=99
+[T 1798329189.995] HUD.show called vol=0.53
+[T 1798329190.899] listener fired vol dev=99
+[T 1798329190.899] HUD.show called vol=0.62999994
+[T 1798329190.901] listener fired vol dev=99
+[T 1798329190.902] HUD.show called vol=0.62999994
+[T 1798329190.902] listener fired vol dev=99
+[T 1798329190.903] HUD.show called vol=0.62999994
+[T 1798329190.903] listener fired vol dev=99
+[T 1798329190.903] HUD.show called vol=0.62999994
+[T 1798329190.904] listener fired vol dev=99
+[T 1798329190.904] HUD.show called vol=0.62999994
+[T 1798329190.905] listener fired vol dev=99
+[T 1798329190.905] HUD.show called vol=0.62999994
+[T 1798329190.905] listener fired vol dev=99
+[T 1798329190.905] HUD.show called vol=0.62999994
+[T 1798329190.906] listener fired vol dev=99
+[T 1798329190.906] HUD.show called vol=0.62999994
+[T 1798329190.907] listener fired vol dev=99
+[T 1798329190.907] HUD.show called vol=0.62999994
+[T 1798329190.908] listener fired vol dev=99
+[T 1798329190.909] HUD.show called vol=0.62999994
+[T 1798329190.909] listener fired vol dev=99
+[T 1798329190.909] HUD.show called vol=0.62999994
+[T 1798329190.910] listener fired vol dev=99
+[T 1798329190.910] HUD.show called vol=0.62999994
+[T 1798329190.910] listener fired vol dev=99
+[T 1798329190.910] HUD.show called vol=0.62999994
+[T 1798329190.911] listener fired vol dev=99
+[T 1798329190.911] HUD.show called vol=0.62999994
+[T 1798329190.911] listener fired vol dev=99
+[T 1798329190.911] HUD.show called vol=0.62999994
+[T 1798329190.912] listener fired vol dev=99
+[T 1798329190.912] HUD.show called vol=0.62999994
+[T 1798329190.912] listener fired vol dev=99
+[T 1798329190.912] HUD.show called vol=0.62999994
+[T 1798329190.913] listener fired vol dev=99
+[T 1798329190.913] HUD.show called vol=0.62999994
+[T 1798329191.787] listener fired vol dev=99
+[T 1798329191.788] HUD.show called vol=0.70983946
+[T 1798329191.789] listener fired vol dev=99
+[T 1798329191.789] HUD.show called vol=0.70983946
+[T 1798329191.789] listener fired vol dev=99
+[T 1798329191.790] HUD.show called vol=0.70983946
+[T 1798329191.790] listener fired vol dev=99
+[T 1798329191.790] HUD.show called vol=0.70983946
+[T 1798329191.791] listener fired vol dev=99
+[T 1798329191.791] HUD.show called vol=0.70983946
+[T 1798329191.792] listener fired vol dev=99
+[T 1798329191.792] HUD.show called vol=0.70983946
+[T 1798329191.792] listener fired vol dev=99
+[T 1798329191.792] HUD.show called vol=0.70983946
+[T 1798329191.793] listener fired vol dev=99
+[T 1798329191.793] HUD.show called vol=0.70983946
+[T 1798329191.793] listener fired vol dev=99
+[T 1798329191.793] HUD.show called vol=0.70983946
+[T 1798329191.796] listener fired vol dev=99
+[T 1798329191.796] HUD.show called vol=0.70983946
+[T 1798329191.796] listener fired vol dev=99
+[T 1798329191.796] HUD.show called vol=0.70983946
+[T 1798329191.797] listener fired vol dev=99
+[T 1798329191.797] HUD.show called vol=0.70983946
+[T 1798329191.797] listener fired vol dev=99
+[T 1798329191.798] HUD.show called vol=0.70983946
+[T 1798329191.798] listener fired vol dev=99
+[T 1798329191.798] HUD.show called vol=0.70983946
+[T 1798329191.798] listener fired vol dev=99
+[T 1798329191.798] HUD.show called vol=0.70983946
+[T 1798329191.799] listener fired vol dev=99
+[T 1798329191.799] HUD.show called vol=0.70983946
+[T 1798329191.799] listener fired vol dev=99
+[T 1798329191.799] HUD.show called vol=0.70983946
+[T 1798329191.799] listener fired vol dev=99
+[T 1798329191.800] HUD.show called vol=0.70983946
+[T 1798329212.988] listener fired vol dev=99
+[T 1798329212.989] HUD.show called vol=0.6
+[T 1798329212.990] listener fired vol dev=99
+[T 1798329212.990] HUD.show called vol=0.6
+[T 1798329212.991] listener fired vol dev=99
+[T 1798329212.991] HUD.show called vol=0.6
+[T 1798329212.991] listener fired vol dev=99
+[T 1798329212.991] HUD.show called vol=0.6
+[T 1798329212.992] listener fired vol dev=99
+[T 1798329212.992] HUD.show called vol=0.6
+[T 1798329212.992] listener fired vol dev=99
+[T 1798329212.992] HUD.show called vol=0.6
+[T 1798329212.993] listener fired vol dev=99
+[T 1798329212.993] HUD.show called vol=0.6
+[T 1798329212.993] listener fired vol dev=99
+[T 1798329212.993] HUD.show called vol=0.6
+[T 1798329212.994] listener fired vol dev=99
+[T 1798329212.994] HUD.show called vol=0.6
+[T 1798329212.996] listener fired vol dev=99
+[T 1798329212.996] HUD.show called vol=0.6
+[T 1798329212.996] listener fired vol dev=99
+[T 1798329212.997] HUD.show called vol=0.6
+[T 1798329212.997] listener fired vol dev=99
+[T 1798329212.997] HUD.show called vol=0.6
+[T 1798329212.997] listener fired vol dev=99
+[T 1798329212.997] HUD.show called vol=0.6
+[T 1798329212.998] listener fired vol dev=99
+[T 1798329212.998] HUD.show called vol=0.6
+[T 1798329212.998] listener fired vol dev=99
+[T 1798329212.998] HUD.show called vol=0.6
+[T 1798329212.999] listener fired vol dev=99
+[T 1798329212.999] HUD.show called vol=0.6
+[T 1798329212.999] listener fired vol dev=99
+[T 1798329212.999] HUD.show called vol=0.6
+[T 1798329213.000] listener fired vol dev=99
+[T 1798329213.000] HUD.show called vol=0.6
+[T 1798329213.598] listener fired vol dev=99
+[T 1798329213.598] HUD.show called vol=0.65
+[T 1798329213.599] listener fired vol dev=99
+[T 1798329213.599] HUD.show called vol=0.65
+[T 1798329213.600] listener fired vol dev=99
+[T 1798329213.600] HUD.show called vol=0.65
+[T 1798329213.600] listener fired vol dev=99
+[T 1798329213.600] HUD.show called vol=0.65
+[T 1798329213.601] listener fired vol dev=99
+[T 1798329213.601] HUD.show called vol=0.65
+[T 1798329213.601] listener fired vol dev=99
+[T 1798329213.601] HUD.show called vol=0.65
+[T 1798329213.602] listener fired vol dev=99
+[T 1798329213.602] HUD.show called vol=0.65
+[T 1798329213.602] listener fired vol dev=99
+[T 1798329213.602] HUD.show called vol=0.65
+[T 1798329213.603] listener fired vol dev=99
+[T 1798329213.603] HUD.show called vol=0.65
+[T 1798329213.604] listener fired vol dev=99
+[T 1798329213.604] HUD.show called vol=0.65
+[T 1798329213.605] listener fired vol dev=99
+[T 1798329213.605] HUD.show called vol=0.65
+[T 1798329213.605] listener fired vol dev=99
+[T 1798329213.605] HUD.show called vol=0.65
+[T 1798329213.605] listener fired vol dev=99
+[T 1798329213.605] HUD.show called vol=0.65
+[T 1798329213.606] listener fired vol dev=99
+[T 1798329213.606] HUD.show called vol=0.65
+[T 1798329213.606] listener fired vol dev=99
+[T 1798329213.606] HUD.show called vol=0.65
+[T 1798329213.606] listener fired vol dev=99
+[T 1798329213.606] HUD.show called vol=0.65
+[T 1798329213.607] listener fired vol dev=99
+[T 1798329213.607] HUD.show called vol=0.65
+[T 1798329213.607] listener fired vol dev=99
+[T 1798329213.607] HUD.show called vol=0.65
+[T 1798329214.208] listener fired vol dev=99
+[T 1798329214.208] HUD.show called vol=0.6
+[T 1798329214.209] listener fired vol dev=99
+[T 1798329214.209] HUD.show called vol=0.6
+[T 1798329214.209] listener fired vol dev=99
+[T 1798329214.209] HUD.show called vol=0.6
+[T 1798329214.210] listener fired vol dev=99
+[T 1798329214.210] HUD.show called vol=0.6
+[T 1798329214.210] listener fired vol dev=99
+[T 1798329214.210] HUD.show called vol=0.6
+[T 1798329214.211] listener fired vol dev=99
+[T 1798329214.211] HUD.show called vol=0.6
+[T 1798329214.211] listener fired vol dev=99
+[T 1798329214.211] HUD.show called vol=0.6
+[T 1798329214.212] listener fired vol dev=99
+[T 1798329214.212] HUD.show called vol=0.6
+[T 1798329214.212] listener fired vol dev=99
+[T 1798329214.212] HUD.show called vol=0.6
+[T 1798329214.213] listener fired vol dev=99
+[T 1798329214.213] HUD.show called vol=0.6
+[T 1798329214.214] listener fired vol dev=99
+[T 1798329214.214] HUD.show called vol=0.6
+[T 1798329214.214] listener fired vol dev=99
+[T 1798329214.214] HUD.show called vol=0.6
+[T 1798329214.214] listener fired vol dev=99
+[T 1798329214.214] HUD.show called vol=0.6
+[T 1798329214.215] listener fired vol dev=99
+[T 1798329214.215] HUD.show called vol=0.6
+[T 1798329214.215] listener fired vol dev=99
+[T 1798329214.215] HUD.show called vol=0.6
+[T 1798329214.215] listener fired vol dev=99
+[T 1798329214.216] HUD.show called vol=0.6
+[T 1798329214.216] listener fired vol dev=99
+[T 1798329214.216] HUD.show called vol=0.6
+[T 1798329214.216] listener fired vol dev=99
+[T 1798329214.216] HUD.show called vol=0.6
+[T 1798329214.814] listener fired vol dev=99
+[T 1798329214.814] HUD.show called vol=0.70983946
+[T 1798329214.816] listener fired vol dev=99
+[T 1798329214.816] HUD.show called vol=0.70983946
+[T 1798329214.817] listener fired vol dev=99
+[T 1798329214.817] HUD.show called vol=0.70983946
+[T 1798329214.818] listener fired vol dev=99
+[T 1798329214.818] HUD.show called vol=0.70983946
+[T 1798329214.818] listener fired vol dev=99
+[T 1798329214.818] HUD.show called vol=0.70983946
+[T 1798329214.818] listener fired vol dev=99
+[T 1798329214.819] HUD.show called vol=0.70983946
+[T 1798329214.819] listener fired vol dev=99
+[T 1798329214.819] HUD.show called vol=0.70983946
+[T 1798329214.819] listener fired vol dev=99
+[T 1798329214.819] HUD.show called vol=0.70983946
+[T 1798329214.820] listener fired vol dev=99
+[T 1798329214.820] HUD.show called vol=0.70983946
+[T 1798329214.822] listener fired vol dev=99
+[T 1798329214.822] HUD.show called vol=0.70983946
+[T 1798329214.823] listener fired vol dev=99
+[T 1798329214.823] HUD.show called vol=0.70983946
+[T 1798329214.823] listener fired vol dev=99
+[T 1798329214.823] HUD.show called vol=0.70983946
+[T 1798329214.823] listener fired vol dev=99
+[T 1798329214.823] HUD.show called vol=0.70983946
+[T 1798329214.824] listener fired vol dev=99
+[T 1798329214.824] HUD.show called vol=0.70983946
+[T 1798329214.824] listener fired vol dev=99
+[T 1798329214.824] HUD.show called vol=0.70983946
+[T 1798329214.824] listener fired vol dev=99
+[T 1798329214.824] HUD.show called vol=0.70983946
+[T 1798329214.825] listener fired vol dev=99
+[T 1798329214.825] HUD.show called vol=0.70983946
+[T 1798329214.825] listener fired vol dev=99
+[T 1798329214.825] HUD.show called vol=0.70983946
+[T 1798329225.947] listener fired vol dev=99
+[T 1798329225.947] HUD.show called vol=0.6
+[T 1798329225.949] listener fired vol dev=99
+[T 1798329225.949] HUD.show called vol=0.6
+[T 1798329225.950] listener fired vol dev=99
+[T 1798329225.950] HUD.show called vol=0.6
+[T 1798329225.950] listener fired vol dev=99
+[T 1798329225.950] HUD.show called vol=0.6
+[T 1798329225.951] listener fired vol dev=99
+[T 1798329225.951] HUD.show called vol=0.6
+[T 1798329225.951] listener fired vol dev=99
+[T 1798329225.952] HUD.show called vol=0.6
+[T 1798329225.952] listener fired vol dev=99
+[T 1798329225.952] HUD.show called vol=0.6
+[T 1798329225.952] listener fired vol dev=99
+[T 1798329225.953] HUD.show called vol=0.6
+[T 1798329225.953] listener fired vol dev=99
+[T 1798329225.953] HUD.show called vol=0.6
+[T 1798329225.955] listener fired vol dev=99
+[T 1798329225.955] HUD.show called vol=0.6
+[T 1798329225.955] listener fired vol dev=99
+[T 1798329225.956] HUD.show called vol=0.6
+[T 1798329225.956] listener fired vol dev=99
+[T 1798329225.956] HUD.show called vol=0.6
+[T 1798329225.956] listener fired vol dev=99
+[T 1798329225.957] HUD.show called vol=0.6
+[T 1798329225.957] listener fired vol dev=99
+[T 1798329225.957] HUD.show called vol=0.6
+[T 1798329225.957] listener fired vol dev=99
+[T 1798329225.958] HUD.show called vol=0.6
+[T 1798329225.958] listener fired vol dev=99
+[T 1798329225.958] HUD.show called vol=0.6
+[T 1798329225.958] listener fired vol dev=99
+[T 1798329225.958] HUD.show called vol=0.6
+[T 1798329225.959] listener fired vol dev=99
+[T 1798329225.959] HUD.show called vol=0.6
+[T 1798329226.558] listener fired vol dev=99
+[T 1798329226.559] HUD.show called vol=0.65
+[T 1798329226.560] listener fired vol dev=99
+[T 1798329226.560] HUD.show called vol=0.65
+[T 1798329226.561] listener fired vol dev=99
+[T 1798329226.561] HUD.show called vol=0.65
+[T 1798329226.561] listener fired vol dev=99
+[T 1798329226.562] HUD.show called vol=0.65
+[T 1798329226.562] listener fired vol dev=99
+[T 1798329226.562] HUD.show called vol=0.65
+[T 1798329226.562] listener fired vol dev=99
+[T 1798329226.563] HUD.show called vol=0.65
+[T 1798329226.563] listener fired vol dev=99
+[T 1798329226.563] HUD.show called vol=0.65
+[T 1798329226.563] listener fired vol dev=99
+[T 1798329226.563] HUD.show called vol=0.65
+[T 1798329226.564] listener fired vol dev=99
+[T 1798329226.564] HUD.show called vol=0.65
+[T 1798329226.564] listener fired vol dev=99
+[T 1798329226.564] HUD.show called vol=0.65
+[T 1798329226.564] listener fired vol dev=99
+[T 1798329226.564] HUD.show called vol=0.65
+[T 1798329226.565] listener fired vol dev=99
+[T 1798329226.565] HUD.show called vol=0.65
+[T 1798329226.565] listener fired vol dev=99
+[T 1798329226.565] HUD.show called vol=0.65
+[T 1798329226.565] listener fired vol dev=99
+[T 1798329226.566] HUD.show called vol=0.65
+[T 1798329226.566] listener fired vol dev=99
+[T 1798329226.566] HUD.show called vol=0.65
+[T 1798329226.566] listener fired vol dev=99
+[T 1798329226.566] HUD.show called vol=0.65
+[T 1798329226.566] listener fired vol dev=99
+[T 1798329226.566] HUD.show called vol=0.65
+[T 1798329226.567] listener fired vol dev=99
+[T 1798329226.567] HUD.show called vol=0.65
+[T 1798329227.171] listener fired vol dev=99
+[T 1798329227.171] HUD.show called vol=0.6
+[T 1798329227.172] listener fired vol dev=99
+[T 1798329227.172] HUD.show called vol=0.6
+[T 1798329227.173] listener fired vol dev=99
+[T 1798329227.173] HUD.show called vol=0.6
+[T 1798329227.173] listener fired vol dev=99
+[T 1798329227.173] HUD.show called vol=0.6
+[T 1798329227.174] listener fired vol dev=99
+[T 1798329227.174] HUD.show called vol=0.6
+[T 1798329227.174] listener fired vol dev=99
+[T 1798329227.175] HUD.show called vol=0.6
+[T 1798329227.175] listener fired vol dev=99
+[T 1798329227.175] HUD.show called vol=0.6
+[T 1798329227.175] listener fired vol dev=99
+[T 1798329227.175] HUD.show called vol=0.6
+[T 1798329227.176] listener fired vol dev=99
+[T 1798329227.176] HUD.show called vol=0.6
+[T 1798329227.177] listener fired vol dev=99
+[T 1798329227.177] HUD.show called vol=0.6
+[T 1798329227.178] listener fired vol dev=99
+[T 1798329227.178] HUD.show called vol=0.6
+[T 1798329227.178] listener fired vol dev=99
+[T 1798329227.178] HUD.show called vol=0.6
+[T 1798329227.178] listener fired vol dev=99
+[T 1798329227.178] HUD.show called vol=0.6
+[T 1798329227.179] listener fired vol dev=99
+[T 1798329227.179] HUD.show called vol=0.6
+[T 1798329227.179] listener fired vol dev=99
+[T 1798329227.179] HUD.show called vol=0.6
+[T 1798329227.179] listener fired vol dev=99
+[T 1798329227.179] HUD.show called vol=0.6
+[T 1798329227.180] listener fired vol dev=99
+[T 1798329227.180] HUD.show called vol=0.6
+[T 1798329227.180] listener fired vol dev=99
+[T 1798329227.180] HUD.show called vol=0.6
+[T 1798329227.782] listener fired vol dev=99
+[T 1798329227.783] HUD.show called vol=0.70983946
+[T 1798329227.784] listener fired vol dev=99
+[T 1798329227.784] HUD.show called vol=0.70983946
+[T 1798329227.785] listener fired vol dev=99
+[T 1798329227.785] HUD.show called vol=0.70983946
+[T 1798329227.785] listener fired vol dev=99
+[T 1798329227.786] HUD.show called vol=0.70983946
+[T 1798329227.786] listener fired vol dev=99
+[T 1798329227.786] HUD.show called vol=0.70983946
+[T 1798329227.786] listener fired vol dev=99
+[T 1798329227.787] HUD.show called vol=0.70983946
+[T 1798329227.787] listener fired vol dev=99
+[T 1798329227.787] HUD.show called vol=0.70983946
+[T 1798329227.787] listener fired vol dev=99
+[T 1798329227.787] HUD.show called vol=0.70983946
+[T 1798329227.788] listener fired vol dev=99
+[T 1798329227.788] HUD.show called vol=0.70983946
+[T 1798329227.789] listener fired vol dev=99
+[T 1798329227.789] HUD.show called vol=0.70983946
+[T 1798329227.790] listener fired vol dev=99
+[T 1798329227.790] HUD.show called vol=0.70983946
+[T 1798329227.790] listener fired vol dev=99
+[T 1798329227.790] HUD.show called vol=0.70983946
+[T 1798329227.791] listener fired vol dev=99
+[T 1798329227.791] HUD.show called vol=0.70983946
+[T 1798329227.791] listener fired vol dev=99
+[T 1798329227.791] HUD.show called vol=0.70983946
+[T 1798329227.791] listener fired vol dev=99
+[T 1798329227.791] HUD.show called vol=0.70983946
+[T 1798329227.792] listener fired vol dev=99
+[T 1798329227.792] HUD.show called vol=0.70983946
+[T 1798329227.792] listener fired vol dev=99
+[T 1798329227.792] HUD.show called vol=0.70983946
+[T 1798329227.792] listener fired vol dev=99
+[T 1798329227.792] HUD.show called vol=0.70983946
+[T 1798329233.646] listener fired mute dev=99
+[T 1798329233.646] HUD.show called vol=0.70983946
+[T 1798329233.649] listener fired mute dev=99
+[T 1798329233.649] HUD.show called vol=0.70983946
+[T 1798329233.650] listener fired mute dev=99
+[T 1798329233.650] HUD.show called vol=0.70983946
+[T 1798329233.650] listener fired mute dev=99
+[T 1798329233.650] HUD.show called vol=0.70983946
+[T 1798329233.651] listener fired mute dev=99
+[T 1798329233.651] HUD.show called vol=0.70983946
+[T 1798329233.651] listener fired mute dev=99
+[T 1798329233.651] HUD.show called vol=0.70983946
+[T 1798329233.652] listener fired mute dev=99
+[T 1798329233.652] HUD.show called vol=0.70983946
+[T 1798329233.652] listener fired mute dev=99
+[T 1798329233.652] HUD.show called vol=0.70983946
+[T 1798329233.653] listener fired mute dev=99
+[T 1798329233.653] HUD.show called vol=0.70983946
+[QA] slider -> 0.8; label='80%'
+[T 1798329234.668] listener fired vol dev=99
+[T 1798329234.668] HUD.show called vol=0.79999995
+[T 1798329234.670] listener fired vol dev=99
+[T 1798329234.670] HUD.show called vol=0.79999995
+[T 1798329234.670] listener fired vol dev=99
+[T 1798329234.670] HUD.show called vol=0.79999995
+[T 1798329234.671] listener fired vol dev=99
+[T 1798329234.671] HUD.show called vol=0.79999995
+[T 1798329234.671] listener fired vol dev=99
+[T 1798329234.671] HUD.show called vol=0.79999995
+[T 1798329234.671] listener fired vol dev=99
+[T 1798329234.671] HUD.show called vol=0.79999995
+[T 1798329234.672] listener fired vol dev=99
+[T 1798329234.672] HUD.show called vol=0.79999995
+[T 1798329234.672] listener fired vol dev=99
+[T 1798329234.672] HUD.show called vol=0.79999995
+[T 1798329234.672] listener fired vol dev=99
+[T 1798329234.672] HUD.show called vol=0.79999995
+[T 1798329234.673] listener fired vol dev=99
+[T 1798329234.673] HUD.show called vol=0.79999995
+[T 1798329234.673] listener fired vol dev=99
+[T 1798329234.673] HUD.show called vol=0.79999995
+[T 1798329234.674] listener fired vol dev=99
+[T 1798329234.674] HUD.show called vol=0.79999995
+[T 1798329234.674] listener fired vol dev=99
+[T 1798329234.674] HUD.show called vol=0.79999995
+[T 1798329234.675] listener fired vol dev=99
+[T 1798329234.675] HUD.show called vol=0.79999995
+[T 1798329234.675] listener fired vol dev=99
+[T 1798329234.675] HUD.show called vol=0.79999995
+[T 1798329234.676] listener fired vol dev=99
+[T 1798329234.676] HUD.show called vol=0.79999995
+[T 1798329234.676] listener fired vol dev=99
+[T 1798329234.676] HUD.show called vol=0.79999995
+[T 1798329234.676] listener fired vol dev=99
+[T 1798329234.676] HUD.show called vol=0.79999995
+[T 1798329234.677] listener fired mute dev=99
+[T 1798329234.677] HUD.show called vol=0.79999995
+[T 1798329234.677] listener fired mute dev=99
+[T 1798329234.677] HUD.show called vol=0.79999995
+[T 1798329234.677] listener fired mute dev=99
+[T 1798329234.677] HUD.show called vol=0.79999995
+[T 1798329234.678] listener fired mute dev=99
+[T 1798329234.678] HUD.show called vol=0.79999995
+[T 1798329234.678] listener fired mute dev=99
+[T 1798329234.678] HUD.show called vol=0.79999995
+[T 1798329234.678] listener fired mute dev=99
+[T 1798329234.679] HUD.show called vol=0.79999995
+[T 1798329234.679] listener fired mute dev=99
+[T 1798329234.679] HUD.show called vol=0.79999995
+[T 1798329234.679] listener fired mute dev=99
+[T 1798329234.679] HUD.show called vol=0.79999995
+[T 1798329234.680] listener fired mute dev=99
+[T 1798329234.680] HUD.show called vol=0.79999995
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Fallback Audio (Mac mini Speakers — Preferred disconnected) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.80 label='80%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟠 Preferred output not connected — pick one
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [x] 🔊 Mac mini Speakers
+[QA] 9 [ ] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [x] 🎙️ Capture Inactive
+[QA] 14 [ ] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.7
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[T 1798329236.420] listener fired mute dev=99
+[T 1798329236.421] HUD.show called vol=0.79999995
+[T 1798329236.422] listener fired mute dev=99
+[T 1798329236.423] HUD.show called vol=0.79999995
+[T 1798329236.423] listener fired mute dev=99
+[T 1798329236.423] HUD.show called vol=0.79999995
+[T 1798329236.424] listener fired mute dev=99
+[T 1798329236.424] HUD.show called vol=0.79999995
+[T 1798329236.425] listener fired mute dev=99
+[T 1798329236.425] HUD.show called vol=0.79999995
+[T 1798329236.425] listener fired mute dev=99
+[T 1798329236.425] HUD.show called vol=0.79999995
+[T 1798329236.426] listener fired mute dev=99
+[T 1798329236.426] HUD.show called vol=0.79999995
+[T 1798329236.427] listener fired mute dev=99
+[T 1798329236.427] HUD.show called vol=0.79999995
+[T 1798329236.427] listener fired mute dev=99
+[T 1798329236.427] HUD.show called vol=0.79999995
+[QA] slider -> 0.8; label='80%'
+[T 1798329237.160] listener fired mute dev=99
+[T 1798329237.160] HUD.show called vol=0.79999995
+[T 1798329237.161] listener fired mute dev=99
+[T 1798329237.161] HUD.show called vol=0.79999995
+[T 1798329237.162] listener fired mute dev=99
+[T 1798329237.162] HUD.show called vol=0.79999995
+[T 1798329237.162] listener fired mute dev=99
+[T 1798329237.162] HUD.show called vol=0.79999995
+[T 1798329237.162] listener fired mute dev=99
+[T 1798329237.162] HUD.show called vol=0.79999995
+[T 1798329237.163] listener fired mute dev=99
+[T 1798329237.163] HUD.show called vol=0.79999995
+[T 1798329237.163] listener fired mute dev=99
+[T 1798329237.163] HUD.show called vol=0.79999995
+[T 1798329237.163] listener fired mute dev=99
+[T 1798329237.163] HUD.show called vol=0.79999995
+[T 1798329237.164] listener fired mute dev=99
+[T 1798329237.164] HUD.show called vol=0.79999995
+[QA] === MENU
+[QA] 0 [ ] ⚡ Switch to Fallback Audio (Mac mini Speakers — Preferred disconnected) key=r
+[QA] 1 ----
+[QA] 2 [ ] NSMenuItem slider=0.80 label='80%'
+[QA] 3 ----
+[QA] 4 [ ](disabled) 🟠 Preferred output not connected — pick one
+[QA] 5 ----
+[QA] 6 [ ](disabled) OUTPUT DEVICES
+[QA] 7 [ ] 🔊 ROG PG248Q
+[QA] 8 [x] 🔊 Mac mini Speakers
+[QA] 9 [ ] 📡 Jump Desktop Microphone
+[QA] 10 [ ] 📡 Jump Desktop Audio
+[QA] 11 ----
+[QA] 12 [ ](disabled) INPUT DEVICES
+[QA] 13 [x] 🎙️ Capture Inactive
+[QA] 14 [ ] 📡 Jump Desktop Microphone
+[QA] 15 [ ] 📡 Jump Desktop Audio
+[QA] 16 ----
+[QA] 17 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 18 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 19 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 20 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 22 ----
+[QA] 23 [x] Auto-Revert on App Disconnect
+[QA] 24 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 25 [x] Show iOS-Style Floating Volume HUD
+[QA] 26 [x] Show Notifications on Revert
+[QA] 27 [x] Launch at Login
+[QA] 28 ----
+[QA] 29 [ ] Check for Updates...
+[QA] 30 [ ](disabled) AudioGuard v1.3.7
+[QA] 31 ----
+[QA] 32 [ ] Quit AudioGuard key=q
+[T 1798329239.191] listener fired vol dev=99
+[T 1798329239.191] HUD.show called vol=0.70983946
+[T 1798329239.192] listener fired vol dev=99
+[T 1798329239.192] HUD.show called vol=0.70983946
+[T 1798329239.193] listener fired vol dev=99
+[T 1798329239.193] HUD.show called vol=0.70983946
+[T 1798329239.193] listener fired vol dev=99
+[T 1798329239.194] HUD.show called vol=0.70983946
+[T 1798329239.194] listener fired vol dev=99
+[T 1798329239.194] HUD.show called vol=0.70983946
+[T 1798329239.194] listener fired vol dev=99
+[T 1798329239.195] HUD.show called vol=0.70983946
+[T 1798329239.195] listener fired vol dev=99
+[T 1798329239.195] HUD.show called vol=0.70983946
+[T 1798329239.195] listener fired vol dev=99
+[T 1798329239.195] HUD.show called vol=0.70983946
+[T 1798329239.196] listener fired vol dev=99
+[T 1798329239.196] HUD.show called vol=0.70983946
+[T 1798329239.197] listener fired vol dev=99
+[T 1798329239.197] HUD.show called vol=0.70983946
+[T 1798329239.197] listener fired vol dev=99
+[T 1798329239.197] HUD.show called vol=0.70983946
+[T 1798329239.198] listener fired vol dev=99
+[T 1798329239.198] HUD.show called vol=0.70983946
+[T 1798329239.198] listener fired vol dev=99
+[T 1798329239.198] HUD.show called vol=0.70983946
+[T 1798329239.198] listener fired vol dev=99
+[T 1798329239.198] HUD.show called vol=0.70983946
+[T 1798329239.199] listener fired vol dev=99
+[T 1798329239.199] HUD.show called vol=0.70983946
+[T 1798329239.199] listener fired vol dev=99
+[T 1798329239.199] HUD.show called vol=0.70983946
+[T 1798329239.200] listener fired vol dev=99
+[T 1798329239.200] HUD.show called vol=0.70983946
+[T 1798329239.200] listener fired vol dev=99
+[T 1798329239.200] HUD.show called vol=0.70983946
+[QA] updfail: performUpdate
+[QA] isUpdating=true
+[T 1798329310.683] UPDATE terminated status=6 isUpdating=false err=curl: (6) Could not resolve host: nonexistent.invalid
+[QA] ALERT shown: Update Failed | Could not install AudioGuard v9.9.9.  curl: (6) Could not resolve host: nonexistent.invalid
+[QA] isUpdating=false avail=9.9.9
+[QA] === MENU
+[QA] 0 [ ] 🚀 Update Available: v9.9.9 (Click to Install)
+[QA] 1 ----
+[QA] 2 [ ] ⚡ Switch to Fallback Audio (Mac mini Speakers — Preferred disconnected) key=r
+[QA] 3 ----
+[QA] 4 [ ] NSMenuItem slider=0.71 label='71%'
+[QA] 5 ----
+[QA] 6 [ ](disabled) 🟠 Preferred output not connected — pick one
+[QA] 7 ----
+[QA] 8 [ ](disabled) OUTPUT DEVICES
+[QA] 9 [ ] 🔊 ROG PG248Q
+[QA] 10 [x] 🔊 Mac mini Speakers
+[QA] 11 [ ] 📡 Jump Desktop Microphone
+[QA] 12 [ ] 📡 Jump Desktop Audio
+[QA] 13 ----
+[QA] 14 [ ](disabled) INPUT DEVICES
+[QA] 15 [x] 🎙️ Capture Inactive
+[QA] 16 [ ] 📡 Jump Desktop Microphone
+[QA] 17 [ ] 📡 Jump Desktop Audio
+[QA] 18 ----
+[QA] 19 [ ] 🎵 Preferred Fallback Output
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 20 [ ] 🎙️ Preferred Fallback Input
+[QA]     0 [x] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 21 [ ] 🛡️ Guarded Virtual Drivers
+[QA]     0 [x] Jump Desktop Microphone (In/Out)
+[QA]     1 [x] Jump Desktop Audio (In/Out)
+[QA] 22 [ ] 👁️‍🗨️ Hidden Outputs
+[QA]     0 [ ] 🔊 ROG PG248Q
+[QA]     1 [ ] 🔊 Mac mini Speakers
+[QA]     2 [ ] 📡 Jump Desktop Microphone
+[QA]     3 [ ] 📡 Jump Desktop Audio
+[QA] 23 [ ] 👁️‍🗨️ Hidden Inputs
+[QA]     0 [ ] 🎙️ Capture Inactive
+[QA]     1 [ ] 📡 Jump Desktop Microphone
+[QA]     2 [ ] 📡 Jump Desktop Audio
+[QA] 24 ----
+[QA] 25 [x] Auto-Revert on App Disconnect
+[QA] 26 [x] Block Guarded Drivers as Auto-Fallback
+[QA] 27 [x] Show iOS-Style Floating Volume HUD
+[QA] 28 [x] Show Notifications on Revert
+[QA] 29 [x] Launch at Login
+[QA] 30 ----
+[QA] 31 [ ] Check for Updates...
+[QA] 32 [ ](disabled) AudioGuard v1.3.7
+[QA] 33 ----
+[QA] 34 [ ] Quit AudioGuard key=q
