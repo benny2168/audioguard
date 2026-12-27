@@ -13,8 +13,6 @@ class AudioManager {
     var onVolumeChanged: [(Float, Bool) -> Void] = []
     
     private var currentOutputID: AudioObjectID = 0
-    private var volumeListenerBlock: AudioObjectPropertyListenerBlock?
-    private var muteListenerBlock: AudioObjectPropertyListenerBlock?
     private var cachedDevices: [AudioDevice]?
     
     init() {
@@ -292,26 +290,31 @@ class AudioManager {
         }
     }
     
+    private static let outputPropertyListenerProc: AudioObjectPropertyListenerProc = { _, _, _, clientData in
+        guard let clientData = clientData else { return noErr }
+        let manager = Unmanaged<AudioManager>.fromOpaque(clientData).takeUnretainedValue()
+        DispatchQueue.main.async {
+            let state = manager.getVolume()
+            manager.onVolumeChanged.forEach { $0(state.volume, state.isMuted) }
+        }
+        return noErr
+    }
+
     private func removeOutputDeviceListeners() {
         guard currentOutputID != 0 else { return }
-        if let block = volumeListenerBlock {
-            var volAddr = AudioObjectPropertyAddress(
-                mSelector: kAudioDevicePropertyVolumeScalar,
-                mScope: kAudioObjectPropertyScopeOutput,
-                mElement: kAudioObjectPropertyElementMain
-            )
-            AudioObjectRemovePropertyListenerBlock(currentOutputID, &volAddr, DispatchQueue.main, block)
-            volumeListenerBlock = nil
-        }
-        if let block = muteListenerBlock {
-            var muteAddr = AudioObjectPropertyAddress(
-                mSelector: kAudioDevicePropertyMute,
-                mScope: kAudioObjectPropertyScopeOutput,
-                mElement: kAudioObjectPropertyElementMain
-            )
-            AudioObjectRemovePropertyListenerBlock(currentOutputID, &muteAddr, DispatchQueue.main, block)
-            muteListenerBlock = nil
-        }
+        let clientData = Unmanaged.passUnretained(self).toOpaque()
+        var volAddr = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyVolumeScalar,
+            mScope: kAudioObjectPropertyScopeOutput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        AudioObjectRemovePropertyListener(currentOutputID, &volAddr, AudioManager.outputPropertyListenerProc, clientData)
+        var muteAddr = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyMute,
+            mScope: kAudioObjectPropertyScopeOutput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        AudioObjectRemovePropertyListener(currentOutputID, &muteAddr, AudioManager.outputPropertyListenerProc, clientData)
         currentOutputID = 0
     }
 
@@ -319,32 +322,21 @@ class AudioManager {
         removeOutputDeviceListeners()
         guard devID != 0 else { return }
         currentOutputID = devID
-        
+        let clientData = Unmanaged.passUnretained(self).toOpaque()
+
         var volAddr = AudioObjectPropertyAddress(
             mSelector: kAudioDevicePropertyVolumeScalar,
-            mScope: kAudioDevicePropertyScopeOutput,
+            mScope: kAudioObjectPropertyScopeOutput,
             mElement: kAudioObjectPropertyElementMain
         )
-        let volBlock: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-            guard let self = self else { return }
-            let state = self.getVolume()
-            self.onVolumeChanged.forEach { $0(state.volume, state.isMuted) }
-        }
-        volumeListenerBlock = volBlock
-        AudioObjectAddPropertyListenerBlock(devID, &volAddr, DispatchQueue.main, volBlock)
-        
+        AudioObjectAddPropertyListener(devID, &volAddr, AudioManager.outputPropertyListenerProc, clientData)
+
         var muteAddr = AudioObjectPropertyAddress(
             mSelector: kAudioDevicePropertyMute,
-            mScope: kAudioDevicePropertyScopeOutput,
+            mScope: kAudioObjectPropertyScopeOutput,
             mElement: kAudioObjectPropertyElementMain
         )
-        let muteBlock: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-            guard let self = self else { return }
-            let state = self.getVolume()
-            self.onVolumeChanged.forEach { $0(state.volume, state.isMuted) }
-        }
-        muteListenerBlock = muteBlock
-        AudioObjectAddPropertyListenerBlock(devID, &muteAddr, DispatchQueue.main, muteBlock)
+        AudioObjectAddPropertyListener(devID, &muteAddr, AudioManager.outputPropertyListenerProc, clientData)
     }
 }
 
@@ -820,7 +812,7 @@ class UpdateManager {
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.8"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.9"
     }
     
     func startPeriodicChecks() {

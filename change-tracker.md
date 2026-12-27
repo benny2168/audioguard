@@ -1,5 +1,11 @@
 # Change Tracker
 
+## 2026-12-26 - Version 1.3.9: Remove CoreAudio Volume/Mute Listeners via C Proc API
+- **Refs:** #9 (`[AUD-006]`)
+- **Root Cause:** `AudioObjectRemovePropertyListenerBlock` does not remove Swift closures stored in `volumeListenerBlock`/`muteListenerBlock` because Swift re-bridges the closure on each call, causing duplicate listeners to pile up on every output switch.
+- **Fix (#9):** Replaced `AudioObjectAddPropertyListenerBlock` / `AudioObjectRemovePropertyListenerBlock` in `attachOutputDeviceListeners` / `removeOutputDeviceListeners` with `AudioObjectAddPropertyListener` / `AudioObjectRemovePropertyListener` using a static `AudioObjectPropertyListenerProc` and `Unmanaged.passUnretained(self).toOpaque()`.
+- **Validation:** `./tests/run_tests.sh`, `swiftc` release build, `audit-security.mjs`, and `audit-pii.mjs` passed.
+
 ## 2026-12-26 - Version 1.3.8: Publish GitHub Release & Document Tagging in Deploy Step
 - **Refs:** #13 (`[AUD-010]`)
 - **Root Cause:** `.github/workflows/release.yml` only triggers on `v*` tag pushes, and v1.3.6 / v1.3.7 were committed to `main` without pushing matching tags, leaving `/releases/latest` on v1.3.5.
