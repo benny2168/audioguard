@@ -1,5 +1,11 @@
 # Change Tracker
 
+## 2026-12-26 - Version 1.3.8: Publish GitHub Release & Document Tagging in Deploy Step
+- **Refs:** #13 (`[AUD-010]`)
+- **Root Cause:** `.github/workflows/release.yml` only triggers on `v*` tag pushes, and v1.3.6 / v1.3.7 were committed to `main` without pushing matching tags, leaving `/releases/latest` on v1.3.5.
+- **Fix (#13):** Bumped version to `1.3.8`, documented the mandatory `git tag vX.Y.Z && git push origin vX.Y.Z` release step in `agent.md`, and published the `v1.3.8` GitHub Release so `install.sh` and the in-app updater receive all fixes since v1.3.5.
+- **Validation:** `./tests/run_tests.sh`, `./build.sh`, `audit-security.mjs`, `audit-pii.mjs`, and live GitHub `/releases/latest` verification passed.
+
 ## 2026-12-26 - Version 1.3.7: Automatic Preferred Fallback Input Guarding
 - **Refs:** #12 (`[AUD-009]`)
 - **Fix (#12):** Wired `AudioManager.shared.onDefaultInputChanged` to `AudioGuardEngine.handleDefaultInputChange(current:)`, extended `pollGuardedDevices()` to check `getDefaultInputDevice()` for guarded session-end and idle fallback, and added `revertInputToPreferred(reason:)` so `preferredInputUID` is automatically restored when a guarded virtual mic is idle or its session ends.

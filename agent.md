@@ -6,6 +6,7 @@ AudioGuard is a native macOS menu bar utility written in Swift that monitors mac
 ## Org & Deployment
 - Org: **Abraham (personal)**. Repo `benny2168/audioguard`; not an MTCD app, so no MTCD rules or keys apply.
 - No server deploy (no Portainer/Authentik/NPM). It installs locally on each Mac with `install.sh` or the in-app updater.
+- **Release process (`/fix-issues` deploy step):** `install.sh` and the in-app updater pull from GitHub `/releases/latest`, which is only published when a `v*` tag is pushed (`.github/workflows/release.yml`). After bumping `src/Info.plist` and pushing `main`, always `git tag vX.Y.Z && git push origin vX.Y.Z` and verify the GitHub Release (`AudioGuard-vX.Y.Z-src.tar.gz` + `.sha256`) is live before labeling an issue `"to check"`.
 
 ## QA
 - Issue ID prefix: `AUD-` (for example `[AUD-001]`); continue numbering from the highest existing number.

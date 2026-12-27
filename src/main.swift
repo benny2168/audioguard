@@ -820,7 +820,7 @@ class UpdateManager {
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.7"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.8"
     }
     
     func startPeriodicChecks() {
