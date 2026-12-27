@@ -1,0 +1,15 @@
+--- src/main.swift	2026-12-26 21:44:19
++++ /private/tmp/claude-501/s/890755976153/scratchpad/mt5/main.swift	2026-12-27 02:09:02
+@@ -290,10 +290,11 @@
+         }
+     }
+     
+-    private static let outputPropertyListenerProc: AudioObjectPropertyListenerProc = { _, _, _, clientData in
++    private static let outputPropertyListenerProc: AudioObjectPropertyListenerProc = { objID, _, _, clientData in
+         guard let clientData = clientData else { return noErr }
+         let manager = Unmanaged<AudioManager>.fromOpaque(clientData).takeUnretainedValue()
+         DispatchQueue.main.async {
++            FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] listener fired dev=\(objID)\n".data(using:.utf8)!)
+             let state = manager.getVolume()
+             manager.onVolumeChanged.forEach { $0(state.volume, state.isMuted) }
+         }
