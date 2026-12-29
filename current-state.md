@@ -5,7 +5,7 @@
 - Repository: `benny2168/audioguard`
 - Deployed on: Mac Studio (Apple M2 Max, macOS 26.3)
 - Application Path: `/Applications/AudioGuard.app`
-- CI: GitHub Actions (`macos-latest`, `build-and-test` job) + `release.yml` on `v*` tags + `main` branch protection enabled
+- CI: GitHub Actions (`ci.yml` on `macos-latest` for `build-and-test`, `release.yml` on `ubuntu-latest` for `v*` source tarball + `.sha256` releases) + `main` branch protection enabled
 
 ## What is Working
 - Complete Menu Bar sound controller with interactive volume slider, mute toggle, and VoiceOver labels (`"Mute"`/`"Unmute"`/`"Fixed volume"` and `"Volume"`).

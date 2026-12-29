@@ -8,6 +8,7 @@
 - **Fix (#19):** Added `VolumePropertyResolver` in `src/AudioGuardLogic.swift`, updated `setMuted(_:)` and `getVolume()` to write/read both elements `1` and `2` when `main` is absent, and updated `attachOutputDeviceListeners` / `removeOutputDeviceListeners` to attach and remove listeners on elements `1` and `2` when no `main` property exists.
 - **Root Cause (#20):** The one-time v1.3.10 startup repair in `StartupDefaultsResolver.resolve` silently re-guarded Jump Desktop drivers whenever `savedGuardedUIDs` was `[]`, without notifying users who had intentionally unchecked them on v1.3.1–v1.3.9.
 - **Fix (#20):** Added `repairedGuardedNotificationBody` to `StartupDefaultsOutput` and posted a one-time `"Guarded Drivers Updated"` notification in `AudioGuardEngine.syncStartupDefaults()` explaining how to uncheck them under Guarded Virtual Drivers.
+- **Release Reliability:** Switched `.github/workflows/release.yml` (which packages `git archive` source tarballs + `.sha256` checksums) from `macos-latest` to `ubuntu-latest` (`plistlib` + `sha256sum`) so tagged releases do not fail on GitHub's 15-minute `macos-latest` arm64 runner queue timeouts (`ci.yml` continues running full macOS Swift tests and app builds).
 - **Validation:** `./tests/run_tests.sh`, `./build.sh`, `codesign -v`, `audit-security.mjs`, `audit-pii.mjs`, local `/Applications/AudioGuard.app` install, and GitHub Release `v1.3.13` verification.
 
 ## 2026-12-29 - Version 1.3.12: Fix VoiceOver Labels on Mute Button & Volume Slider
