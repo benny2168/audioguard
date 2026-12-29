@@ -13,6 +13,7 @@ class AudioManager {
     var onVolumeChanged: [(VolumeState) -> Void] = []
     
     private var currentOutputID: AudioObjectID = 0
+    private var attachedOutputListeners: [AudioObjectPropertyAddress] = []
     private var cachedDevices: [AudioDevice]?
     
     init() {
@@ -210,21 +211,39 @@ class AudioManager {
             }
         }
         
-        var mute: UInt32 = 0
+        var mainMute: UInt32?
+        var channel1Mute: UInt32?
+        var channel2Mute: UInt32?
+        var muteVal: UInt32 = 0
         var muteSize = UInt32(MemoryLayout<UInt32>.size)
         var muteAddr = AudioObjectPropertyAddress(
             mSelector: kAudioDevicePropertyMute,
             mScope: kAudioDevicePropertyScopeOutput,
             mElement: kAudioObjectPropertyElementMain
         )
-        if AudioObjectGetPropertyData(output.id, &muteAddr, 0, nil, &muteSize, &mute) != noErr {
+        if AudioObjectGetPropertyData(output.id, &muteAddr, 0, nil, &muteSize, &muteVal) == noErr {
+            mainMute = muteVal
+        } else {
             muteAddr.mElement = 1
-            _ = AudioObjectGetPropertyData(output.id, &muteAddr, 0, nil, &muteSize, &mute)
+            muteSize = UInt32(MemoryLayout<UInt32>.size)
+            if AudioObjectGetPropertyData(output.id, &muteAddr, 0, nil, &muteSize, &muteVal) == noErr {
+                channel1Mute = muteVal
+            }
+            muteAddr.mElement = 2
+            muteSize = UInt32(MemoryLayout<UInt32>.size)
+            if AudioObjectGetPropertyData(output.id, &muteAddr, 0, nil, &muteSize, &muteVal) == noErr {
+                channel2Mute = muteVal
+            }
         }
+        let isMuted = VolumePropertyResolver.resolveMute(
+            mainMute: mainMute,
+            channel1Mute: channel1Mute,
+            channel2Mute: channel2Mute
+        )
         
         return VolumeState(
             volume: max(0.0, min(1.0, vol)),
-            isMuted: mute != 0,
+            isMuted: isMuted,
             hasVolumeControl: hasVolumeControl
         )
     }
@@ -264,6 +283,8 @@ class AudioManager {
         )
         if AudioObjectSetPropertyData(output.id, &addr, 0, nil, size, &muteValue) != noErr {
             addr.mElement = 1
+            _ = AudioObjectSetPropertyData(output.id, &addr, 0, nil, size, &muteValue)
+            addr.mElement = 2
             _ = AudioObjectSetPropertyData(output.id, &addr, 0, nil, size, &muteValue)
         }
     }
@@ -318,18 +339,10 @@ class AudioManager {
     private func removeOutputDeviceListeners() {
         guard currentOutputID != 0 else { return }
         let clientData = Unmanaged.passUnretained(self).toOpaque()
-        var volAddr = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyVolumeScalar,
-            mScope: kAudioObjectPropertyScopeOutput,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        AudioObjectRemovePropertyListener(currentOutputID, &volAddr, AudioManager.outputPropertyListenerProc, clientData)
-        var muteAddr = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyMute,
-            mScope: kAudioObjectPropertyScopeOutput,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        AudioObjectRemovePropertyListener(currentOutputID, &muteAddr, AudioManager.outputPropertyListenerProc, clientData)
+        for var addr in attachedOutputListeners {
+            AudioObjectRemovePropertyListener(currentOutputID, &addr, AudioManager.outputPropertyListenerProc, clientData)
+        }
+        attachedOutputListeners.removeAll()
         currentOutputID = 0
     }
 
@@ -339,19 +352,38 @@ class AudioManager {
         currentOutputID = devID
         let clientData = Unmanaged.passUnretained(self).toOpaque()
 
-        var volAddr = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyVolumeScalar,
-            mScope: kAudioObjectPropertyScopeOutput,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        AudioObjectAddPropertyListener(devID, &volAddr, AudioManager.outputPropertyListenerProc, clientData)
-
-        var muteAddr = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyMute,
-            mScope: kAudioObjectPropertyScopeOutput,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        AudioObjectAddPropertyListener(devID, &muteAddr, AudioManager.outputPropertyListenerProc, clientData)
+        for selector in [kAudioDevicePropertyVolumeScalar, kAudioDevicePropertyMute] {
+            var mainAddr = AudioObjectPropertyAddress(
+                mSelector: selector,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            var ch1Addr = AudioObjectPropertyAddress(
+                mSelector: selector,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: 1
+            )
+            var ch2Addr = AudioObjectPropertyAddress(
+                mSelector: selector,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: 2
+            )
+            let elements = VolumePropertyResolver.listenerElements(
+                hasMain: AudioObjectHasProperty(devID, &mainAddr),
+                hasChannel1: AudioObjectHasProperty(devID, &ch1Addr),
+                hasChannel2: AudioObjectHasProperty(devID, &ch2Addr)
+            )
+            for element in elements {
+                var addr = AudioObjectPropertyAddress(
+                    mSelector: selector,
+                    mScope: kAudioDevicePropertyScopeOutput,
+                    mElement: element
+                )
+                if AudioObjectAddPropertyListener(devID, &addr, AudioManager.outputPropertyListenerProc, clientData) == noErr {
+                    attachedOutputListeners.append(addr)
+                }
+            }
+        }
     }
 }
 
@@ -575,7 +607,7 @@ class AudioGuardEngine {
     
     private(set) var activeGuardedDeviceName: String? = nil
     private var previouslyRunningGuardedUIDs: Set<String> = []
-    private var endedSessionSuppressedUIDs: Set<String> = []
+    private var selectionTracker = GuardedSelectionTracker()
     private var hasNotifiedNoFallbackOutput: Bool = false
     
     func start() {
@@ -632,6 +664,9 @@ class AudioGuardEngine {
         lastNonVirtualOutputUID = resolved.lastNonVirtualOutputUID
         defaults.set(resolved.hasCleanedUpGuardedDefaultsV131, forKey: "hasCleanedUpGuardedDefaultsV131")
         defaults.set(resolved.hasRepairedBrokenFirstRunV1310, forKey: "hasRepairedBrokenFirstRunV1310")
+        if let repairNotice = resolved.repairedGuardedNotificationBody, showNotifications {
+            sendNotification(title: "Guarded Drivers Updated", body: repairNotice)
+        }
     }
     
     func isGuarded(uid: String) -> Bool {
@@ -639,6 +674,7 @@ class AudioGuardEngine {
     }
     
     func toggleGuarded(uid: String) {
+        selectionTracker.clearForGuardedToggle(uid: uid)
         var current = guardedDeviceUIDs
         if current.contains(uid) {
             current.remove(uid)
@@ -646,6 +682,28 @@ class AudioGuardEngine {
             current.insert(uid)
         }
         guardedDeviceUIDs = current
+    }
+
+    func selectOutputDeviceFromMenu(uid: String) {
+        selectionTracker.recordMenuOutputSelection(uid: uid, isGuarded: isGuarded(uid: uid))
+        if !AudioManager.shared.setDefaultOutputDevice(uid: uid) {
+            selectionTracker.clearMenuOutputSelectionIfMatching(uid: uid)
+        }
+    }
+
+    func selectInputDeviceFromMenu(uid: String) {
+        selectionTracker.recordMenuInputSelection(uid: uid, isGuarded: isGuarded(uid: uid))
+        if !AudioManager.shared.setDefaultInputDevice(uid: uid) {
+            selectionTracker.clearMenuInputSelectionIfMatching(uid: uid)
+        }
+    }
+
+    func restorePreferredNow() {
+        selectionTracker.clearForManualRestore()
+        revertToPreferred(reason: "Manual switch triggered")
+        if let inputUID = preferredInputUID {
+            _ = AudioManager.shared.setDefaultInputDevice(uid: inputUID)
+        }
     }
     
     private func pollGuardedDevices() {
@@ -667,8 +725,8 @@ class AudioGuardEngine {
         let previousRunning = previouslyRunningGuardedUIDs
         previouslyRunningGuardedUIDs = currentlyRunning
         activeGuardedDeviceName = activeName
-        // If a suppressed device started running again, clear its suppression so future disconnects are handled cleanly
-        endedSessionSuppressedUIDs.subtract(currentlyRunning)
+        // If a suppressed device started running again, clear its ended-session suppression so future disconnects are handled cleanly
+        selectionTracker.clearEndedSessionSuppressionForRunning(currentlyRunning)
         
         let currentDefault = AudioManager.shared.getDefaultOutputDevice()
         let currentDefaultIsGuarded = currentDefault != nil && isGuarded(uid: currentDefault!.uid)
@@ -678,11 +736,8 @@ class AudioGuardEngine {
         var handledOutputStop = false
         if !stoppedUIDs.isEmpty && currentDefaultIsGuarded {
             if let currentUID = currentDefault?.uid, stoppedUIDs.contains(currentUID) {
-                if autoRevertOnDisconnect {
-                    endedSessionSuppressedUIDs.remove(currentUID)
+                if selectionTracker.recordOutputSessionEnded(uid: currentUID, autoRevertOnDisconnect: autoRevertOnDisconnect) {
                     revertToPreferred(reason: "\(currentDefault?.name ?? "Remote app") session ended")
-                } else {
-                    endedSessionSuppressedUIDs.insert(currentUID)
                 }
                 handledOutputStop = true
             }
@@ -692,7 +747,7 @@ class AudioGuardEngine {
         if !handledOutputStop && currentDefaultIsGuarded && blockVirtualAsFallback {
             if let cur = currentDefault,
                !currentlyRunning.contains(cur.uid),
-               !endedSessionSuppressedUIDs.contains(cur.uid) {
+               !selectionTracker.shouldSuppressOutputFallback(uid: cur.uid) {
                 revertToPreferred(reason: "Guarded driver \(cur.name) was idle")
             }
         }
@@ -700,15 +755,12 @@ class AudioGuardEngine {
         // Same guard for default input device
         if let currentInput = AudioManager.shared.getDefaultInputDevice(), isGuarded(uid: currentInput.uid) {
             if !stoppedUIDs.isEmpty && stoppedUIDs.contains(currentInput.uid) {
-                if autoRevertOnDisconnect {
-                    endedSessionSuppressedUIDs.remove(currentInput.uid)
+                if selectionTracker.recordInputSessionEnded(uid: currentInput.uid, autoRevertOnDisconnect: autoRevertOnDisconnect) {
                     revertInputToPreferred(reason: "\(currentInput.name) session ended")
-                } else {
-                    endedSessionSuppressedUIDs.insert(currentInput.uid)
                 }
             } else if blockVirtualAsFallback &&
                       !currentlyRunning.contains(currentInput.uid) &&
-                      !endedSessionSuppressedUIDs.contains(currentInput.uid) {
+                      !selectionTracker.shouldSuppressInputFallback(uid: currentInput.uid) {
                 revertInputToPreferred(reason: "Guarded driver \(currentInput.name) was idle")
             }
         }
@@ -716,23 +768,22 @@ class AudioGuardEngine {
     
     private func handleDefaultOutputChange(current: AudioDevice?) {
         guard let current = current else { return }
+        let guarded = isGuarded(uid: current.uid)
+        selectionTracker.handleDefaultOutputChanged(uid: current.uid, isGuarded: guarded)
         
-        if !isGuarded(uid: current.uid) {
-            endedSessionSuppressedUIDs.removeAll()
+        if !guarded {
             if !current.isVirtual && !current.isDefaultGuardedDriver {
                 lastNonVirtualOutputUID = current.uid
             }
         } else {
-            // Any other guarded device becoming default clears suppression for different UIDs
-            endedSessionSuppressedUIDs = endedSessionSuppressedUIDs.filter { $0 == current.uid }
             let isRunning = AudioManager.shared.isDeviceRunning(id: current.id)
-            if !isRunning && blockVirtualAsFallback && !endedSessionSuppressedUIDs.contains(current.uid) {
+            if !isRunning && blockVirtualAsFallback && !selectionTracker.shouldSuppressOutputFallback(uid: current.uid) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                     guard let self = self else { return }
                     guard let latest = AudioManager.shared.getDefaultOutputDevice(),
                           latest.uid == current.uid,
                           !AudioManager.shared.isDeviceRunning(id: latest.id),
-                          !self.endedSessionSuppressedUIDs.contains(latest.uid),
+                          !self.selectionTracker.shouldSuppressOutputFallback(uid: latest.uid),
                           self.blockVirtualAsFallback else { return }
                     self.revertToPreferred(reason: "Prevented \(latest.name) auto-fallback")
                 }
@@ -741,15 +792,18 @@ class AudioGuardEngine {
     }
     
     private func handleDefaultInputChange(current: AudioDevice?) {
-        guard let current = current, isGuarded(uid: current.uid) else { return }
+        guard let current = current else { return }
+        let guarded = isGuarded(uid: current.uid)
+        selectionTracker.handleDefaultInputChanged(uid: current.uid, isGuarded: guarded)
+        guard guarded else { return }
         let isRunning = AudioManager.shared.isDeviceRunning(id: current.id)
-        if !isRunning && blockVirtualAsFallback && !endedSessionSuppressedUIDs.contains(current.uid) {
+        if !isRunning && blockVirtualAsFallback && !selectionTracker.shouldSuppressInputFallback(uid: current.uid) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                 guard let self = self else { return }
                 guard let latest = AudioManager.shared.getDefaultInputDevice(),
                       latest.uid == current.uid,
                       !AudioManager.shared.isDeviceRunning(id: latest.id),
-                      !self.endedSessionSuppressedUIDs.contains(latest.uid),
+                      !self.selectionTracker.shouldSuppressInputFallback(uid: latest.uid),
                       self.blockVirtualAsFallback else { return }
                 self.revertInputToPreferred(reason: "Prevented \(latest.name) auto-fallback")
             }
@@ -834,7 +888,7 @@ class UpdateManager {
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.12"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.13"
     }
     
     func startPeriodicChecks() {
@@ -1454,7 +1508,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Actions
     @objc func selectOutputDevice(_ sender: NSMenuItem) {
         if let uid = sender.representedObject as? String {
-            _ = AudioManager.shared.setDefaultOutputDevice(uid: uid)
+            AudioGuardEngine.shared.selectOutputDeviceFromMenu(uid: uid)
             updateMenu()
             updateStatusIcon()
         }
@@ -1462,7 +1516,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     
     @objc func selectInputDevice(_ sender: NSMenuItem) {
         if let uid = sender.representedObject as? String {
-            _ = AudioManager.shared.setDefaultInputDevice(uid: uid)
+            AudioGuardEngine.shared.selectInputDeviceFromMenu(uid: uid)
             updateMenu()
         }
     }
@@ -1510,10 +1564,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     @objc func restoreNow() {
-        AudioGuardEngine.shared.revertToPreferred(reason: "Manual switch triggered")
-        if let inputUID = AudioGuardEngine.shared.preferredInputUID {
-            _ = AudioManager.shared.setDefaultInputDevice(uid: inputUID)
-        }
+        AudioGuardEngine.shared.restorePreferredNow()
         updateMenu()
         updateStatusIcon()
     }

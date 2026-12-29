@@ -113,6 +113,8 @@ struct StartupDefaultsOutput: Equatable {
     let lastNonVirtualOutputUID: String?
     let hasCleanedUpGuardedDefaultsV131: Bool
     let hasRepairedBrokenFirstRunV1310: Bool
+    /// Non-nil only when the one-time v1.3.10 repair re-guarded drivers from a previously saved empty list.
+    let repairedGuardedNotificationBody: String?
 
     var activeGuardedUIDs: Set<String> {
         persistedGuardedUIDs ?? []
@@ -120,6 +122,29 @@ struct StartupDefaultsOutput: Equatable {
 }
 
 enum StartupDefaultsResolver {
+    /// Formats a one-time notification message when the v1.3.10 startup repair re-guards default drivers.
+    static func formatRepairNotificationBody(repairedDevices: [AudioDevice]) -> String? {
+        var seen = Set<String>()
+        let uniqueNames = repairedDevices
+            .filter { seen.insert($0.uid).inserted }
+            .map(\.name)
+            .sorted()
+        guard !uniqueNames.isEmpty else { return nil }
+
+        if uniqueNames == ["Jump Desktop Audio", "Jump Desktop Microphone"] {
+            return "AudioGuard is now guarding Jump Desktop Audio and Microphone. Uncheck them under Guarded Virtual Drivers if you don't want this."
+        }
+        if uniqueNames.count == 1 {
+            return "AudioGuard is now guarding \(uniqueNames[0]). Uncheck it under Guarded Virtual Drivers if you don't want this."
+        }
+        let joined: String
+        if uniqueNames.count == 2 {
+            joined = "\(uniqueNames[0]) and \(uniqueNames[1])"
+        } else {
+            joined = uniqueNames.dropLast().joined(separator: ", ") + ", and " + uniqueNames.last!
+        }
+        return "AudioGuard is now guarding \(joined). Uncheck them under Guarded Virtual Drivers if you don't want this."
+    }
     /// Selects a safe real (non-virtual, unguarded, non-Jump) initial `preferredOutputUID`:
     /// 1. Current default output, when it is a real unguarded output
     /// 2. Built-in speakers (`BuiltInSpeakerDevice` or built-in speaker output)
@@ -171,6 +196,7 @@ enum StartupDefaultsResolver {
         )
 
         let persistedGuarded: Set<String>?
+        var didRepairEmptyGuardedList = false
         if let saved = input.savedGuardedUIDs {
             var current = Set(saved)
             if !input.hasCleanedUpGuardedDefaultsV131 {
@@ -182,7 +208,12 @@ enum StartupDefaultsResolver {
             }
             if !input.hasRepairedBrokenFirstRunV1310 && current.isEmpty {
                 // One-time repair for v1.3.1–v1.3.9 installs where migration saved `[]` before first-run seeding
-                persistedGuarded = defaultGuarded.isEmpty ? nil : defaultGuarded
+                if defaultGuarded.isEmpty {
+                    persistedGuarded = nil
+                } else {
+                    persistedGuarded = defaultGuarded
+                    didRepairEmptyGuardedList = true
+                }
             } else {
                 persistedGuarded = current
             }
@@ -190,6 +221,11 @@ enum StartupDefaultsResolver {
             // First run: guard installed Jump drivers by default; leave key unset if none exist yet
             persistedGuarded = defaultGuarded.isEmpty ? nil : defaultGuarded
         }
+
+        let repairedDevices = didRepairEmptyGuardedList
+            ? input.devices.filter { defaultGuarded.contains($0.uid) }
+            : []
+        let repairNotificationBody = formatRepairNotificationBody(repairedDevices: repairedDevices)
 
         let activeGuarded = persistedGuarded ?? []
 
@@ -244,7 +280,8 @@ enum StartupDefaultsResolver {
             preferredOutputUID: preferredUID,
             lastNonVirtualOutputUID: lastNonVirtualUID,
             hasCleanedUpGuardedDefaultsV131: true,
-            hasRepairedBrokenFirstRunV1310: true
+            hasRepairedBrokenFirstRunV1310: true,
+            repairedGuardedNotificationBody: repairNotificationBody
         )
     }
 }
@@ -407,5 +444,142 @@ enum UpdateNotificationPolicy {
         guard silent else { return false }
         guard VersionComparator.isVersion(remoteVersion, newerThan: currentVersion) else { return false }
         return lastNotifiedVersion != remoteVersion
+    }
+}
+
+// MARK: - Guarded Device Selection & Session Suppression
+struct GuardedSelectionTracker: Equatable {
+    private(set) var userSelectedOutputUID: String?
+    private(set) var userSelectedInputUID: String?
+    private(set) var endedSessionSuppressedOutputUIDs: Set<String> = []
+    private(set) var endedSessionSuppressedInputUIDs: Set<String> = []
+
+    mutating func recordMenuOutputSelection(uid: String, isGuarded: Bool) {
+        userSelectedOutputUID = isGuarded ? uid : nil
+        if isGuarded {
+            endedSessionSuppressedOutputUIDs.remove(uid)
+        } else {
+            endedSessionSuppressedOutputUIDs.removeAll()
+        }
+    }
+
+    mutating func recordMenuInputSelection(uid: String, isGuarded: Bool) {
+        userSelectedInputUID = isGuarded ? uid : nil
+        if isGuarded {
+            endedSessionSuppressedInputUIDs.remove(uid)
+        } else {
+            endedSessionSuppressedInputUIDs.removeAll()
+        }
+    }
+
+    mutating func clearMenuOutputSelectionIfMatching(uid: String) {
+        if userSelectedOutputUID == uid {
+            userSelectedOutputUID = nil
+        }
+    }
+
+    mutating func clearMenuInputSelectionIfMatching(uid: String) {
+        if userSelectedInputUID == uid {
+            userSelectedInputUID = nil
+        }
+    }
+
+    mutating func clearForManualRestore() {
+        userSelectedOutputUID = nil
+        userSelectedInputUID = nil
+        endedSessionSuppressedOutputUIDs.removeAll()
+        endedSessionSuppressedInputUIDs.removeAll()
+    }
+
+    mutating func clearForGuardedToggle(uid: String) {
+        if userSelectedOutputUID == uid { userSelectedOutputUID = nil }
+        if userSelectedInputUID == uid { userSelectedInputUID = nil }
+        endedSessionSuppressedOutputUIDs.remove(uid)
+        endedSessionSuppressedInputUIDs.remove(uid)
+    }
+
+    mutating func clearEndedSessionSuppressionForRunning(_ runningUIDs: Set<String>) {
+        endedSessionSuppressedOutputUIDs.subtract(runningUIDs)
+        endedSessionSuppressedInputUIDs.subtract(runningUIDs)
+    }
+
+    mutating func handleDefaultOutputChanged(uid: String, isGuarded: Bool) {
+        if userSelectedOutputUID != uid {
+            userSelectedOutputUID = nil
+        }
+        if !isGuarded {
+            endedSessionSuppressedOutputUIDs.removeAll()
+        } else {
+            endedSessionSuppressedOutputUIDs = endedSessionSuppressedOutputUIDs.filter { $0 == uid }
+        }
+    }
+
+    mutating func handleDefaultInputChanged(uid: String, isGuarded: Bool) {
+        if userSelectedInputUID != uid {
+            userSelectedInputUID = nil
+        }
+        if !isGuarded {
+            endedSessionSuppressedInputUIDs.removeAll()
+        } else {
+            endedSessionSuppressedInputUIDs = endedSessionSuppressedInputUIDs.filter { $0 == uid }
+        }
+    }
+
+    mutating func recordOutputSessionEnded(uid: String, autoRevertOnDisconnect: Bool) -> Bool {
+        if userSelectedOutputUID == uid {
+            return false
+        }
+        if autoRevertOnDisconnect {
+            endedSessionSuppressedOutputUIDs.remove(uid)
+            return true
+        } else {
+            endedSessionSuppressedOutputUIDs.insert(uid)
+            return false
+        }
+    }
+
+    mutating func recordInputSessionEnded(uid: String, autoRevertOnDisconnect: Bool) -> Bool {
+        if userSelectedInputUID == uid {
+            return false
+        }
+        if autoRevertOnDisconnect {
+            endedSessionSuppressedInputUIDs.remove(uid)
+            return true
+        } else {
+            endedSessionSuppressedInputUIDs.insert(uid)
+            return false
+        }
+    }
+
+    func shouldSuppressOutputFallback(uid: String) -> Bool {
+        userSelectedOutputUID == uid || endedSessionSuppressedOutputUIDs.contains(uid)
+    }
+
+    func shouldSuppressInputFallback(uid: String) -> Bool {
+        userSelectedInputUID == uid || endedSessionSuppressedInputUIDs.contains(uid)
+    }
+}
+
+// MARK: - Per-Channel Volume & Mute Property Resolution
+enum VolumePropertyResolver {
+    /// Selects `main` element when supported; otherwise falls back to whichever of stereo elements `1` and `2` exist.
+    static func listenerElements(hasMain: Bool, hasChannel1: Bool, hasChannel2: Bool) -> [AudioObjectPropertyElement] {
+        if hasMain {
+            return [kAudioObjectPropertyElementMain]
+        }
+        var elements: [AudioObjectPropertyElement] = []
+        if hasChannel1 { elements.append(1) }
+        if hasChannel2 { elements.append(2) }
+        return elements
+    }
+
+    /// Resolves mute state from main element if readable, or from readable stereo channel elements (muted when all readable channels are non-zero).
+    static func resolveMute(mainMute: UInt32?, channel1Mute: UInt32?, channel2Mute: UInt32?) -> Bool {
+        if let mainMute = mainMute {
+            return mainMute != 0
+        }
+        let channels = [channel1Mute, channel2Mute].compactMap { $0 }
+        guard !channels.isEmpty else { return false }
+        return channels.allSatisfy { $0 != 0 }
     }
 }

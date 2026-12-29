@@ -140,6 +140,7 @@ struct AudioGuardTestRunner {
             check(resolved.preferredOutputUID == builtInSpeakers.uid, "Fresh install over Jump must pick BuiltInSpeakerDevice as preferred output")
             check(resolved.lastNonVirtualOutputUID == builtInSpeakers.uid, "Fresh install must set real speaker as lastNonVirtualOutputUID")
             check(resolved.hasCleanedUpGuardedDefaultsV131 && resolved.hasRepairedBrokenFirstRunV1310, "Startup flags must be marked complete")
+            check(resolved.repairedGuardedNotificationBody == nil, "Fresh install must not post a repair notification")
         }
 
         // 2. Fresh install when current output is already a real external device: keeps current real output
@@ -213,6 +214,10 @@ struct AudioGuardTestRunner {
             check(resolved.persistedGuardedUIDs == [jumpOut.uid, jumpMic.uid], "Broken v1.3.1-v1.3.9 empty guarded list must be repaired")
             check(resolved.preferredOutputUID == builtInSpeakers.uid, "Broken Jump preferredOutputUID must be replaced with BuiltInSpeakerDevice")
             check(resolved.lastNonVirtualOutputUID == builtInSpeakers.uid, "Broken Jump lastNonVirtualOutputUID must be replaced with BuiltInSpeakerDevice")
+            check(
+                resolved.repairedGuardedNotificationBody == "AudioGuard is now guarding Jump Desktop Audio and Microphone. Uncheck them under Guarded Virtual Drivers if you don't want this.",
+                "One-time repair re-guarding Jump must return explanation notification (#20)"
+            )
         }
 
         // 6. After v1.3.10 repair, intentional user choices (empty guarded list or virtual Loopback preferred output) are preserved
@@ -231,6 +236,7 @@ struct AudioGuardTestRunner {
             )
             check(resolved.persistedGuardedUIDs == [], "User's intentional empty guarded list after v1.3.10 must be preserved")
             check(resolved.preferredOutputUID == loopback.uid, "User's explicit virtual preferred output (Loopback) must be preserved")
+            check(resolved.repairedGuardedNotificationBody == nil, "Already-repaired launch must not notify again")
         }
 
         // 7. Legacy pre-v1.3.1 upgrade strips auto-added non-Jump drivers while keeping Jump guarded
@@ -248,6 +254,7 @@ struct AudioGuardTestRunner {
                 )
             )
             check(resolved.persistedGuardedUIDs == [jumpOut.uid], "Legacy v1.3.1 migration must strip BlackHole/Dante and keep Jump")
+            check(resolved.repairedGuardedNotificationBody == nil, "Upgrade that already had Jump guarded must not post repair notification")
         }
 
         // 8. End-to-end UserDefaults round-trip: fresh suite -> resolved defaults -> second launch preserves state
@@ -414,6 +421,69 @@ struct AudioGuardTestRunner {
                 !UpdateNotificationPolicy.shouldNotify(remoteVersion: "1.3.10", currentVersion: "1.3.10", lastNotifiedVersion: nil, silent: true),
                 "Same version should not notify"
             )
+        }
+
+        // MARK: - Guarded Selection Tracker Tests (#18)
+        do {
+            var tracker = GuardedSelectionTracker()
+
+            // Selecting a guarded input in AudioGuard's menu keeps it suppressed across CoreAudio callback, idle polls, and output changes
+            tracker.recordMenuInputSelection(uid: jumpMic.uid, isGuarded: true)
+            tracker.handleDefaultInputChanged(uid: jumpMic.uid, isGuarded: true)
+            check(tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Menu-selected guarded input must not be reverted as auto-fallback")
+            check(!tracker.recordInputSessionEnded(uid: jumpMic.uid, autoRevertOnDisconnect: true), "Menu-selected guarded input must stay selected across app capture start/stop")
+
+            // Switching output to an unguarded speaker must NOT clear the user's guarded input selection
+            tracker.recordMenuOutputSelection(uid: builtInSpeakers.uid, isGuarded: false)
+            tracker.handleDefaultOutputChanged(uid: builtInSpeakers.uid, isGuarded: false)
+            check(tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Changing output must not clobber user-selected guarded input")
+
+            // Switching input away externally clears the menu selection so subsequent auto-fallback is blocked again
+            tracker.handleDefaultInputChanged(uid: "BuiltInMicrophoneDevice", isGuarded: false)
+            check(!tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Switching away to another mic must clear menu input selection")
+            tracker.handleDefaultInputChanged(uid: jumpMic.uid, isGuarded: true)
+            check(!tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Subsequent unrequested fallback to guarded mic must be blocked")
+
+            // Selecting a guarded output in AudioGuard's menu suppresses auto-fallback until switched away or manually restored
+            tracker.recordMenuOutputSelection(uid: jumpOut.uid, isGuarded: true)
+            tracker.handleDefaultOutputChanged(uid: jumpOut.uid, isGuarded: true)
+            check(tracker.shouldSuppressOutputFallback(uid: jumpOut.uid), "Menu-selected guarded output must not be reverted before streaming starts")
+            tracker.clearForManualRestore()
+            check(!tracker.shouldSuppressOutputFallback(uid: jumpOut.uid), "Manual Switch to Preferred Audio must clear menu selection")
+
+            // Non-menu session end with autoRevertOnDisconnect == false suppresses idle fallback until stream restarts
+            check(!tracker.recordOutputSessionEnded(uid: jumpOut.uid, autoRevertOnDisconnect: false), "Disabling autoRevertOnDisconnect must suppress session-end revert")
+            check(tracker.shouldSuppressOutputFallback(uid: jumpOut.uid), "Ended session with autoRevertOnDisconnect off must stay suppressed while idle")
+            tracker.clearEndedSessionSuppressionForRunning([jumpOut.uid])
+            check(!tracker.shouldSuppressOutputFallback(uid: jumpOut.uid), "Restarted stream must clear ended-session suppression")
+            check(tracker.recordOutputSessionEnded(uid: jumpOut.uid, autoRevertOnDisconnect: true), "Non-menu session end with autoRevertOnDisconnect on must revert")
+        }
+
+        // MARK: - Per-Channel Volume & Mute Property Resolution Tests (#19)
+        do {
+            check(
+                VolumePropertyResolver.listenerElements(hasMain: true, hasChannel1: true, hasChannel2: true) == [kAudioObjectPropertyElementMain],
+                "Devices with a main element property should attach only the main element listener"
+            )
+            check(
+                VolumePropertyResolver.listenerElements(hasMain: false, hasChannel1: true, hasChannel2: true) == [1, 2],
+                "Per-channel stereo devices without main element should attach listeners on channels 1 and 2"
+            )
+            check(
+                VolumePropertyResolver.listenerElements(hasMain: false, hasChannel1: true, hasChannel2: false) == [1],
+                "Mono per-channel devices without main element should attach listener on channel 1"
+            )
+            check(
+                VolumePropertyResolver.listenerElements(hasMain: false, hasChannel1: false, hasChannel2: false).isEmpty,
+                "Fixed-volume devices with no properties should attach zero listeners"
+            )
+
+            check(VolumePropertyResolver.resolveMute(mainMute: 1, channel1Mute: 0, channel2Mute: 0), "Non-zero main mute should resolve true")
+            check(!VolumePropertyResolver.resolveMute(mainMute: 0, channel1Mute: 1, channel2Mute: 1), "Zero main mute should resolve false")
+            check(VolumePropertyResolver.resolveMute(mainMute: nil, channel1Mute: 1, channel2Mute: 1), "Both stereo channels muted should resolve true")
+            check(!VolumePropertyResolver.resolveMute(mainMute: nil, channel1Mute: 1, channel2Mute: 0), "Only left channel muted on stereo device should resolve false")
+            check(VolumePropertyResolver.resolveMute(mainMute: nil, channel1Mute: 1, channel2Mute: nil), "Single readable channel muted should resolve true")
+            check(!VolumePropertyResolver.resolveMute(mainMute: nil, channel1Mute: nil, channel2Mute: nil), "No mute properties should resolve false")
         }
 
         if failures > 0 {

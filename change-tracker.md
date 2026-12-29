@@ -1,5 +1,15 @@
 # Change Tracker
 
+## 2026-12-29 - Version 1.3.13: Honor Menu-Chosen Guarded Devices, Per-Channel Mute/Listeners & Repair Notice
+- **Refs:** #18 (`[AUD-015]`), #19 (`[AUD-016]`), #20 (`[AUD-017]`)
+- **Root Cause (#18):** `selectOutputDevice` and `selectInputDevice` set the system default device without recording that the user chose it in AudioGuard's menu, so `handleDefaultOutputChange` / `handleDefaultInputChange` (after 0.2 s) and `pollGuardedDevices` (after 1.5 s) treated an idle menu-selected guarded driver as an unwanted macOS fallback; additionally, output and input shared a single `endedSessionSuppressedUIDs` set that `handleDefaultOutputChange` wiped on any unguarded output switch.
+- **Fix (#18):** Added `GuardedSelectionTracker` in `src/AudioGuardLogic.swift` and routed menu selections through `AudioGuardEngine.selectOutputDeviceFromMenu(uid:)` / `selectInputDeviceFromMenu(uid:)` and `restorePreferredNow()`, keeping deliberate menu selections active independently for output and input until switched to another device, manually restored, or toggled in Guarded Virtual Drivers.
+- **Root Cause (#19):** `AudioManager.setMuted(_:)` fell back to `mElement = 1` only (leaving right channel unmuted on per-channel devices), and `attachOutputDeviceListeners` / `removeOutputDeviceListeners` only attached listeners on `kAudioObjectPropertyElementMain`.
+- **Fix (#19):** Added `VolumePropertyResolver` in `src/AudioGuardLogic.swift`, updated `setMuted(_:)` and `getVolume()` to write/read both elements `1` and `2` when `main` is absent, and updated `attachOutputDeviceListeners` / `removeOutputDeviceListeners` to attach and remove listeners on elements `1` and `2` when no `main` property exists.
+- **Root Cause (#20):** The one-time v1.3.10 startup repair in `StartupDefaultsResolver.resolve` silently re-guarded Jump Desktop drivers whenever `savedGuardedUIDs` was `[]`, without notifying users who had intentionally unchecked them on v1.3.1–v1.3.9.
+- **Fix (#20):** Added `repairedGuardedNotificationBody` to `StartupDefaultsOutput` and posted a one-time `"Guarded Drivers Updated"` notification in `AudioGuardEngine.syncStartupDefaults()` explaining how to uncheck them under Guarded Virtual Drivers.
+- **Validation:** `./tests/run_tests.sh`, `./build.sh`, `codesign -v`, `audit-security.mjs`, `audit-pii.mjs`, local `/Applications/AudioGuard.app` install, and GitHub Release `v1.3.13` verification.
+
 ## 2026-12-29 - Version 1.3.12: Fix VoiceOver Labels on Mute Button & Volume Slider
 - **Refs:** #17 (`[AUD-014]`)
 - **Root Cause:** `updateVolumeControls(state:)` set `muteButton?.image` with `accessibilityDescription: nil`, causing VoiceOver to fall back to the SF Symbol's default `"Volume Higher"` description after any volume change, and `createVolumeControlView(state:)` never set an accessibility label on `volumeSlider`.
