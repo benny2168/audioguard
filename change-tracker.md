@@ -1,5 +1,11 @@
 # Change Tracker
 
+## 2026-12-29 - Version 1.3.12: Fix VoiceOver Labels on Mute Button & Volume Slider
+- **Refs:** #17 (`[AUD-014]`)
+- **Root Cause:** `updateVolumeControls(state:)` set `muteButton?.image` with `accessibilityDescription: nil`, causing VoiceOver to fall back to the SF Symbol's default `"Volume Higher"` description after any volume change, and `createVolumeControlView(state:)` never set an accessibility label on `volumeSlider`.
+- **Fix:** Set `accessibilityDescription` and `setAccessibilityLabel(...)` on `muteButton` to `"Mute"` / `"Unmute"` / `"Fixed volume"` in both `createVolumeControlView(state:)` and `updateVolumeControls(state:)`, and set `slider.setAccessibilityLabel("Volume")` in `createVolumeControlView(state:)`.
+- **Validation:** `./tests/run_tests.sh`, `./build.sh`, `audit-security.mjs`, `audit-pii.mjs`, and GitHub Release `v1.3.12` verification.
+
 ## 2026-12-29 - Version 1.3.11: Fix Fixed-Volume Output Icon/Slider & Deduplicate Update Notifications
 - **Refs:** #15 (`[AUD-012]`), #16 (`[AUD-013]`)
 - **Root Cause (#15):** `AudioManager.getVolume()` returned `(0.0, false)` when an output device (such as HDMI or Jump Desktop Audio) lacked `kAudioDevicePropertyVolumeScalar`, causing `updateStatusIcon()` to treat `volume == 0` as muted (`speaker.slash.fill`) and the menu slider to show `0%` while ignoring drags.

@@ -834,7 +834,7 @@ class UpdateManager {
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.11"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.12"
     }
     
     func startPeriodicChecks() {
@@ -1390,7 +1390,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         muteBtn.action = #selector(toggleMute)
         muteBtn.isEnabled = state.hasVolumeControl
         let iconName = VolumeDisplayHelper.menuSymbolName(for: state)
-        muteBtn.image = NSImage(systemSymbolName: iconName, accessibilityDescription: state.hasVolumeControl ? "Mute" : "Fixed volume")
+        let muteLabel = state.hasVolumeControl ? (state.isMuted ? "Unmute" : "Mute") : "Fixed volume"
+        muteBtn.image = NSImage(systemSymbolName: iconName, accessibilityDescription: muteLabel)
+        muteBtn.setAccessibilityLabel(muteLabel)
         container.addSubview(muteBtn)
         self.muteButton = muteBtn
         
@@ -1402,6 +1404,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             : NSRect(x: 42, y: 8, width: 140, height: 22)
         slider.isContinuous = true
         slider.isEnabled = state.hasVolumeControl
+        slider.setAccessibilityLabel("Volume")
         container.addSubview(slider)
         self.volumeSlider = slider
         
@@ -1443,7 +1446,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         volumeLabel?.stringValue = VolumeDisplayHelper.labelText(for: state)
         muteButton?.isEnabled = state.hasVolumeControl
         let iconName = VolumeDisplayHelper.menuSymbolName(for: state)
-        muteButton?.image = NSImage(systemSymbolName: iconName, accessibilityDescription: nil)
+        let muteLabel = state.hasVolumeControl ? (state.isMuted ? "Unmute" : "Mute") : "Fixed volume"
+        muteButton?.image = NSImage(systemSymbolName: iconName, accessibilityDescription: muteLabel)
+        muteButton?.setAccessibilityLabel(muteLabel)
     }
     
     // MARK: - Actions
