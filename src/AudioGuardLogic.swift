@@ -92,6 +92,54 @@ enum FallbackSelector {
 
         return candidates
     }
+
+    /// Orders candidate fallback input devices by priority:
+    /// 1. Preferred input UID (even if virtual/hidden)
+    /// 2. Any unguarded, visible, non-virtual input
+    /// 3. Any unguarded, visible input
+    /// 4. Any unguarded input (last resort)
+    static func orderedFallbackInputs(
+        inputs: [AudioDevice],
+        preferredInputUID: String?,
+        guardedUIDs: Set<String>,
+        hiddenInputUIDs: Set<String>
+    ) -> [AudioDevice] {
+        var candidates: [AudioDevice] = []
+        var seenUIDs = Set<String>()
+
+        func addCandidate(_ device: AudioDevice?) {
+            guard let dev = device, !seenUIDs.contains(dev.uid) else { return }
+            seenUIDs.insert(dev.uid)
+            candidates.append(dev)
+        }
+
+        let isGuarded: (AudioDevice) -> Bool = { guardedUIDs.contains($0.uid) }
+        let isHidden: (AudioDevice) -> Bool = { hiddenInputUIDs.contains($0.uid) }
+
+        if let prefUID = preferredInputUID {
+            addCandidate(inputs.first(where: { $0.uid == prefUID }))
+        }
+        inputs.filter { !isGuarded($0) && !isHidden($0) && !$0.isVirtual }.forEach(addCandidate)
+        inputs.filter { !isGuarded($0) && !isHidden($0) }.forEach(addCandidate)
+        inputs.filter { !isGuarded($0) }.forEach(addCandidate)
+
+        return candidates
+    }
+}
+
+// MARK: - Menu Device Filtering
+enum DeviceListFilter {
+    /// Filters output devices for menu display, excluding Jump Desktop's mic-only driver
+    /// which reports output channels in CoreAudio despite being an input device.
+    static func menuOutputs(from devices: [AudioDevice]) -> [AudioDevice] {
+        devices.filter { $0.isOutput && !$0.name.localizedCaseInsensitiveContains("Jump Desktop Microphone") }
+    }
+
+    /// Filters input devices for menu display, excluding Jump Desktop's audio-only driver
+    /// which reports input channels in CoreAudio despite being an output device.
+    static func menuInputs(from devices: [AudioDevice]) -> [AudioDevice] {
+        devices.filter { $0.isInput && !$0.name.localizedCaseInsensitiveContains("Jump Desktop Audio") }
+    }
 }
 
 // MARK: - Startup Defaults Resolution

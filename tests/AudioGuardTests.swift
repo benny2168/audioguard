@@ -486,6 +486,46 @@ struct AudioGuardTestRunner {
             check(!VolumePropertyResolver.resolveMute(mainMute: nil, channel1Mute: nil, channel2Mute: nil), "No mute properties should resolve false")
         }
 
+        // MARK: - Menu Device Filtering Tests (#24)
+        do {
+            let jumpAudio = AudioDevice(id: 101, name: "Jump Desktop Audio", uid: "jump-audio", isInput: true, isOutput: true, isVirtual: true)
+            let jumpMic = AudioDevice(id: 102, name: "Jump Desktop Microphone", uid: "jump-mic", isInput: true, isOutput: true, isVirtual: true)
+            let speakers = AudioDevice(id: 103, name: "Mac mini Speakers", uid: "speakers", isInput: false, isOutput: true, isVirtual: false)
+            let usbMic = AudioDevice(id: 104, name: "USB Microphone", uid: "usb-mic", isInput: true, isOutput: false, isVirtual: false)
+            let devices = [jumpAudio, jumpMic, speakers, usbMic]
+
+            let menuOutputs = DeviceListFilter.menuOutputs(from: devices)
+            check(menuOutputs.map { $0.uid } == ["jump-audio", "speakers"], "menuOutputs should exclude Jump Desktop Microphone")
+
+            let menuInputs = DeviceListFilter.menuInputs(from: devices)
+            check(menuInputs.map { $0.uid } == ["jump-mic", "usb-mic"], "menuInputs should exclude Jump Desktop Audio")
+        }
+
+        // MARK: - Fallback Input Selection Tests (#25)
+        do {
+            let jumpMic = AudioDevice(id: 201, name: "Jump Desktop Microphone", uid: "jump-mic", isInput: true, isOutput: true, isVirtual: true)
+            let usbMic = AudioDevice(id: 202, name: "USB Microphone", uid: "usb-mic", isInput: true, isOutput: false, isVirtual: false)
+            let loopback = AudioDevice(id: 203, name: "Loopback Audio", uid: "loopback", isInput: true, isOutput: true, isVirtual: true)
+            let inputs = [jumpMic, loopback, usbMic]
+
+            let noPrefCandidates = FallbackSelector.orderedFallbackInputs(
+                inputs: inputs,
+                preferredInputUID: nil,
+                guardedUIDs: ["jump-mic"],
+                hiddenInputUIDs: []
+            )
+            check(noPrefCandidates.first?.uid == "usb-mic", "Without preferred input, fallback should pick unguarded visible non-virtual input first")
+            check(!noPrefCandidates.contains(where: { $0.uid == "jump-mic" }), "Guarded Jump mic should not be in fallback candidates")
+
+            let disconnectedPrefCandidates = FallbackSelector.orderedFallbackInputs(
+                inputs: inputs,
+                preferredInputUID: "missing-mic",
+                guardedUIDs: ["jump-mic"],
+                hiddenInputUIDs: []
+            )
+            check(disconnectedPrefCandidates.first?.uid == "usb-mic", "With disconnected preferred input, fallback should pick unguarded visible non-virtual input")
+        }
+
         if failures > 0 {
             fputs("❌ \(failures) test(s) failed\n", stderr)
             exit(1)

@@ -1,5 +1,13 @@
 # Change Tracker
 
+## 2026-12-29 - Version 1.3.15: Filter Jump Drivers by Direction & Automatic Input Fallback
+- **Refs:** #24 (`[AUD-021]`), #25 (`[AUD-022]`)
+- **Root Cause (#24):** Both Jump Desktop drivers report input and output channels in CoreAudio, so `AppDelegate` listed `"Jump Desktop Microphone"` under output menus and `"Jump Desktop Audio"` under input menus.
+- **Fix (#24):** Added `DeviceListFilter.menuOutputs(from:)` and `DeviceListFilter.menuInputs(from:)` in `src/AudioGuardLogic.swift` to exclude `"Jump Desktop Microphone"` from output lists and `"Jump Desktop Audio"` from input lists across `OUTPUT DEVICES`, `INPUT DEVICES`, `Preferred Fallback Output/Input`, and `Hidden Outputs/Inputs`.
+- **Root Cause (#25):** `AudioGuardEngine.revertInputToPreferred(reason:)` returned early when `preferredInputUID` was `nil` (default on new installs), leaving the mic on the idle Jump driver after a session.
+- **Fix (#25):** Added `FallbackSelector.orderedFallbackInputs(...)` in `src/AudioGuardLogic.swift` and updated `revertInputToPreferred(reason:)` to fall back to the first unguarded, visible, non-virtual input when `preferredInputUID` is `nil` or disconnected.
+- **Validation:** `./tests/run_tests.sh` and `./build.sh` passed.
+
 ## 2026-12-29 - Version 1.3.14: Menu Polish & Modularize src/main.swift
 - **Refs:** #21 (`[AUD-018]`), #22 (`[AUD-019]`), #23 (`[AUD-020]`)
 - **Fix (#22):** Split `src/main.swift` (1,639 lines) into `src/AudioManager.swift`, `src/VolumeHUD.swift`, `src/AudioGuardEngine.swift`, `src/UpdateManager.swift`, `src/AppDelegate.swift`, and `src/main.swift` (entry point) in a dedicated behavior-preserving commit.

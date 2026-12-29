@@ -314,11 +314,22 @@ class AudioGuardEngine {
     }
     
     func revertInputToPreferred(reason: String) {
-        guard let inputUID = preferredInputUID else { return }
-        if AudioManager.shared.setDefaultInputDevice(uid: inputUID) {
-            if showNotifications {
-                let name = AudioManager.shared.getAllDevices().first(where: { $0.uid == inputUID })?.name ?? inputUID
-                sendNotification(title: "Input Restored", body: "Switched back to \(name) (\(reason))")
+        let inputs = AudioManager.shared.getAllDevices().filter { $0.isInput }
+        let candidates = FallbackSelector.orderedFallbackInputs(
+            inputs: inputs,
+            preferredInputUID: preferredInputUID,
+            guardedUIDs: guardedDeviceUIDs,
+            hiddenInputUIDs: hiddenInputUIDs
+        )
+        
+        for candidate in candidates {
+            if AudioManager.shared.setDefaultInputDevice(uid: candidate.uid) {
+                if showNotifications {
+                    let usedFallback = (preferredInputUID != nil && candidate.uid != preferredInputUID)
+                    let suffix = usedFallback ? " — preferred input not connected" : ""
+                    sendNotification(title: "Input Restored", body: "Switched back to \(candidate.name) (\(reason)\(suffix))")
+                }
+                return
             }
         }
     }

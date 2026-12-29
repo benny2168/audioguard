@@ -153,7 +153,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         outHeader.isEnabled = false
         menu.addItem(outHeader)
         
-        let outDevices = allDevices.filter { $0.isOutput }
+        let outDevices = DeviceListFilter.menuOutputs(from: allDevices)
         let visibleOutDevices = outDevices.filter { !AudioGuardEngine.shared.isHiddenOutput(uid: $0.uid) }
         
         for dev in visibleOutDevices {
@@ -175,7 +175,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         inHeader.isEnabled = false
         menu.addItem(inHeader)
         
-        let inDevices = allDevices.filter { $0.isInput }
+        let inDevices = DeviceListFilter.menuInputs(from: allDevices)
         let visibleInDevices = inDevices.filter { !AudioGuardEngine.shared.isHiddenInput(uid: $0.uid) }
         
         for dev in visibleInDevices {
