@@ -1,7 +1,7 @@
 # Current State
 
 ## Active Status
-- Version: 1.3.15
+- Version: 1.3.16
 - Repository: `benny2168/audioguard`
 - Deployed on: Mac Studio (Apple M2 Max, macOS 26.3)
 - Application Path: `/Applications/AudioGuard.app`
@@ -10,7 +10,7 @@
 ## What is Working
 - Complete Menu Bar sound controller with interactive volume slider, mute toggle, and VoiceOver labels (`"Mute"`/`"Unmute"`/`"Fixed volume"` and `"Volume"`).
 - Per-channel (`mElement = 1` & `2`) fallback support for `getVolume()`, `setVolume(_:)`, `setMuted(_:)`, and CoreAudio volume/mute property listeners (`VolumePropertyResolver`) on audio interfaces without a main-element control.
-- Deliberate menu device choices (`GuardedSelectionTracker` via `selectOutputDeviceFromMenu` / `selectInputDeviceFromMenu`) stay selected without being reverted by auto-fallback or idle polling, with independent output/input tracking until another device is chosen or `"⚡ Switch to Preferred Audio"` (`⌘R`) is triggered.
+- Deliberate menu device choices (`GuardedSelectionTracker` via `selectOutputDeviceFromMenu` / `selectInputDeviceFromMenu`) stay selected while idle before streaming starts, and automatically clear and revert to preferred/fallback audio once the guarded device's session ends (honoring `autoRevertOnDisconnect`).
 - Clean first-run seeding of Jump Desktop guarded drivers and real `preferredOutputUID` selection, plus a one-time notification when the v1.3.10 startup repair re-guards Jump Desktop drivers from an existing empty list.
 - Clean Menu Bar icon with volume/mute states (including `speaker.fill` and disabled `"Fixed volume"` controls on outputs without software volume).
 - Custom app branding icon embedded into `.app` bundle (`AppIcon.icns`).

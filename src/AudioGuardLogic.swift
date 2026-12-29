@@ -551,6 +551,15 @@ struct GuardedSelectionTracker: Equatable {
         endedSessionSuppressedInputUIDs.subtract(runningUIDs)
     }
 
+    mutating func clearMenuSelectionsForStopped(_ stoppedUIDs: Set<String>) {
+        if let selectedOut = userSelectedOutputUID, stoppedUIDs.contains(selectedOut) {
+            userSelectedOutputUID = nil
+        }
+        if let selectedIn = userSelectedInputUID, stoppedUIDs.contains(selectedIn) {
+            userSelectedInputUID = nil
+        }
+    }
+
     mutating func handleDefaultOutputChanged(uid: String, isGuarded: Bool) {
         if userSelectedOutputUID != uid {
             userSelectedOutputUID = nil
@@ -575,7 +584,7 @@ struct GuardedSelectionTracker: Equatable {
 
     mutating func recordOutputSessionEnded(uid: String, autoRevertOnDisconnect: Bool) -> Bool {
         if userSelectedOutputUID == uid {
-            return false
+            userSelectedOutputUID = nil
         }
         if autoRevertOnDisconnect {
             endedSessionSuppressedOutputUIDs.remove(uid)
@@ -588,7 +597,7 @@ struct GuardedSelectionTracker: Equatable {
 
     mutating func recordInputSessionEnded(uid: String, autoRevertOnDisconnect: Bool) -> Bool {
         if userSelectedInputUID == uid {
-            return false
+            userSelectedInputUID = nil
         }
         if autoRevertOnDisconnect {
             endedSessionSuppressedInputUIDs.remove(uid)

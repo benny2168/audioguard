@@ -423,33 +423,60 @@ struct AudioGuardTestRunner {
             )
         }
 
-        // MARK: - Guarded Selection Tracker Tests (#18)
+        // MARK: - Guarded Selection Tracker Tests (#18 & #26)
         do {
             var tracker = GuardedSelectionTracker()
 
-            // Selecting a guarded input in AudioGuard's menu keeps it suppressed across CoreAudio callback, idle polls, and output changes
+            // Selecting an idle guarded input in AudioGuard's menu keeps it suppressed before any session runs (#18)
             tracker.recordMenuInputSelection(uid: jumpMic.uid, isGuarded: true)
             tracker.handleDefaultInputChanged(uid: jumpMic.uid, isGuarded: true)
-            check(tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Menu-selected guarded input must not be reverted as auto-fallback")
-            check(!tracker.recordInputSessionEnded(uid: jumpMic.uid, autoRevertOnDisconnect: true), "Menu-selected guarded input must stay selected across app capture start/stop")
+            check(tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Menu-selected guarded input must not be reverted as auto-fallback before it runs")
 
             // Switching output to an unguarded speaker must NOT clear the user's guarded input selection
             tracker.recordMenuOutputSelection(uid: builtInSpeakers.uid, isGuarded: false)
             tracker.handleDefaultOutputChanged(uid: builtInSpeakers.uid, isGuarded: false)
             check(tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Changing output must not clobber user-selected guarded input")
 
-            // Switching input away externally clears the menu selection so subsequent auto-fallback is blocked again
+            // Pick in menu -> session runs -> session stops -> reverts and clears menu selection (#26)
+            tracker.clearEndedSessionSuppressionForRunning([jumpMic.uid])
+            check(tracker.recordInputSessionEnded(uid: jumpMic.uid, autoRevertOnDisconnect: true), "Menu-selected guarded input must revert once its session ends (#26)")
+            check(!tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Ended session on menu-selected input must clear idle fallback suppression (#26)")
+
+            // Pick in menu -> session runs -> session stops with autoRevertOnDisconnect == false -> stays suppressed until next run
+            tracker.recordMenuInputSelection(uid: jumpMic.uid, isGuarded: true)
+            tracker.handleDefaultInputChanged(uid: jumpMic.uid, isGuarded: true)
+            tracker.clearEndedSessionSuppressionForRunning([jumpMic.uid])
+            check(!tracker.recordInputSessionEnded(uid: jumpMic.uid, autoRevertOnDisconnect: false), "Menu-selected input with autoRevertOnDisconnect off must not revert on session end")
+            check(tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Ended session with autoRevertOnDisconnect off must suppress idle fallback")
+            tracker.clearEndedSessionSuppressionForRunning([jumpMic.uid])
+            check(!tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Restarted input stream must clear ended-session suppression")
+
+            // Switching input away externally clears a pending menu selection so subsequent auto-fallback is blocked again
+            tracker.recordMenuInputSelection(uid: jumpMic.uid, isGuarded: true)
+            tracker.handleDefaultInputChanged(uid: jumpMic.uid, isGuarded: true)
             tracker.handleDefaultInputChanged(uid: "BuiltInMicrophoneDevice", isGuarded: false)
             check(!tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Switching away to another mic must clear menu input selection")
             tracker.handleDefaultInputChanged(uid: jumpMic.uid, isGuarded: true)
             check(!tracker.shouldSuppressInputFallback(uid: jumpMic.uid), "Subsequent unrequested fallback to guarded mic must be blocked")
 
-            // Selecting a guarded output in AudioGuard's menu suppresses auto-fallback until switched away or manually restored
+            // Output side: pick in menu -> stays suppressed before streaming -> session runs -> session stops -> reverts (#18 & #26)
             tracker.recordMenuOutputSelection(uid: jumpOut.uid, isGuarded: true)
             tracker.handleDefaultOutputChanged(uid: jumpOut.uid, isGuarded: true)
             check(tracker.shouldSuppressOutputFallback(uid: jumpOut.uid), "Menu-selected guarded output must not be reverted before streaming starts")
+            tracker.clearEndedSessionSuppressionForRunning([jumpOut.uid])
+            check(tracker.recordOutputSessionEnded(uid: jumpOut.uid, autoRevertOnDisconnect: true), "Menu-selected guarded output must revert once its session ends (#26)")
+            check(!tracker.shouldSuppressOutputFallback(uid: jumpOut.uid), "Ended session on menu-selected output must clear idle fallback suppression (#26)")
+
+            // Manual Switch to Preferred Audio clears menu selection
+            tracker.recordMenuOutputSelection(uid: jumpOut.uid, isGuarded: true)
+            tracker.handleDefaultOutputChanged(uid: jumpOut.uid, isGuarded: true)
             tracker.clearForManualRestore()
             check(!tracker.shouldSuppressOutputFallback(uid: jumpOut.uid), "Manual Switch to Preferred Audio must clear menu selection")
+
+            // Stopped stream while default device was transiently nil still clears menu selection
+            tracker.recordMenuOutputSelection(uid: jumpOut.uid, isGuarded: true)
+            tracker.clearMenuSelectionsForStopped([jumpOut.uid])
+            check(!tracker.shouldSuppressOutputFallback(uid: jumpOut.uid), "Stopped stream must clear matching menu selection")
 
             // Non-menu session end with autoRevertOnDisconnect == false suppresses idle fallback until stream restarts
             check(!tracker.recordOutputSessionEnded(uid: jumpOut.uid, autoRevertOnDisconnect: false), "Disabling autoRevertOnDisconnect must suppress session-end revert")

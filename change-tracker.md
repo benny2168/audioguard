@@ -1,5 +1,11 @@
 # Change Tracker
 
+## 2026-12-29 - Version 1.3.16: Revert Menu-Selected Guarded Devices When Session Ends
+- **Refs:** #26 (`[AUD-023]`)
+- **Root Cause (#26):** `GuardedSelectionTracker.recordOutputSessionEnded` and `recordInputSessionEnded` returned `false` early without clearing `userSelectedOutputUID` / `userSelectedInputUID`, keeping idle fallback suppressed permanently even after a session ran and disconnected on a menu-chosen guarded driver.
+- **Fix (#26):** Updated `recordOutputSessionEnded` and `recordInputSessionEnded` (plus `clearMenuSelectionsForStopped`) in `src/AudioGuardLogic.swift` to clear `userSelectedOutputUID` / `userSelectedInputUID` on session end and follow the normal `autoRevertOnDisconnect` path while preserving idle pre-session suppression (#18); also recorded already-running guarded devices in `previouslyRunningGuardedUIDs` inside `handleDefaultOutputChange` / `handleDefaultInputChange` in `src/AudioGuardEngine.swift`.
+- **Validation:** `./tests/run_tests.sh` (including pick → run → stop → revert unit tests), `./build.sh`, `codesign -v`, `audit-security.mjs`, `audit-pii.mjs`, local `/Applications/AudioGuard.app` install, and GitHub Release `v1.3.16` verification.
+
 ## 2026-12-29 - Version 1.3.15: Filter Jump Drivers by Direction & Automatic Input Fallback
 - **Refs:** #24 (`[AUD-021]`), #25 (`[AUD-022]`)
 - **Root Cause (#24):** Both Jump Desktop drivers report input and output channels in CoreAudio, so `AppDelegate` listed `"Jump Desktop Microphone"` under output menus and `"Jump Desktop Audio"` under input menus.

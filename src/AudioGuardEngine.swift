@@ -267,6 +267,9 @@ class AudioGuardEngine {
                 revertInputToPreferred(reason: "Guarded driver \(currentInput.name) was idle")
             }
         }
+        if !stoppedUIDs.isEmpty {
+            selectionTracker.clearMenuSelectionsForStopped(stoppedUIDs)
+        }
     }
     
     private func handleDefaultOutputChange(current: AudioDevice?) {
@@ -280,7 +283,10 @@ class AudioGuardEngine {
             }
         } else {
             let isRunning = AudioManager.shared.isDeviceRunning(id: current.id)
-            if !isRunning && blockVirtualAsFallback && !selectionTracker.shouldSuppressOutputFallback(uid: current.uid) {
+            if isRunning {
+                previouslyRunningGuardedUIDs.insert(current.uid)
+                selectionTracker.clearEndedSessionSuppressionForRunning([current.uid])
+            } else if blockVirtualAsFallback && !selectionTracker.shouldSuppressOutputFallback(uid: current.uid) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                     guard let self = self else { return }
                     guard let latest = AudioManager.shared.getDefaultOutputDevice(),
@@ -300,7 +306,10 @@ class AudioGuardEngine {
         selectionTracker.handleDefaultInputChanged(uid: current.uid, isGuarded: guarded)
         guard guarded else { return }
         let isRunning = AudioManager.shared.isDeviceRunning(id: current.id)
-        if !isRunning && blockVirtualAsFallback && !selectionTracker.shouldSuppressInputFallback(uid: current.uid) {
+        if isRunning {
+            previouslyRunningGuardedUIDs.insert(current.uid)
+            selectionTracker.clearEndedSessionSuppressionForRunning([current.uid])
+        } else if blockVirtualAsFallback && !selectionTracker.shouldSuppressInputFallback(uid: current.uid) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                 guard let self = self else { return }
                 guard let latest = AudioManager.shared.getDefaultInputDevice(),
