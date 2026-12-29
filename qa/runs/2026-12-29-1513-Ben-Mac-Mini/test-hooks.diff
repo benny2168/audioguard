@@ -1,0 +1,150 @@
+--- src/AppDelegate.swift	2026-12-29 14:01:08
++++ /private/tmp/claude-501/s/890755976153/scratchpad/mt8/AppDelegate.swift	2026-12-29 15:05:28
+@@ -10,7 +10,8 @@
+     private var muteButton: NSButton?
+     
+     func applicationDidFinishLaunching(_ notification: Notification) {
+-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
++        /* QA copy: no permission prompt */
++        Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.qaPoll() }
+         
+         setupStatusItem()
+         AudioGuardEngine.shared.start()
+@@ -530,5 +531,69 @@
+     
+     @objc func quitApp() {
+         NSApplication.shared.terminate(nil)
++    }
++    func qaLog(_ m: String) { FileHandle.standardError.write("[QA] \(m)\n".data(using: .utf8)!) }
++    func qaDump(_ m: NSMenu, _ indent: String = "") {
++        for (i, it) in m.items.enumerated() {
++            if it.isSeparatorItem { qaLog("\(indent)\(i) ----"); continue }
++            var extra = ""
++            if let v = it.view { for sv in v.subviews { if let sl = sv as? NSSlider { extra += " slider=\(String(format: "%.2f", sl.doubleValue))" }; if let tf = sv as? NSTextField { extra += " label='\(tf.stringValue)'" } } }
++            qaLog("\(indent)\(i) [\(it.state == .on ? "x" : " ")]\(it.isEnabled ? "" : "(disabled)") \(it.title)\(it.keyEquivalent.isEmpty ? "" : " key=\(it.keyEquivalent)")\(extra)")
++            if let sub = it.submenu { qaDump(sub, indent + "    ") }
++        }
+     }
++    func qaFind(_ m: NSMenu, _ path: [String]) -> (NSMenu, Int)? {
++        guard let first = path.first, let idx = m.items.firstIndex(where: { $0.title.contains(first) }) else { return nil }
++        if path.count == 1 { return (m, idx) }
++        guard let sub = m.items[idx].submenu else { return nil }
++        return qaFind(sub, Array(path.dropFirst()))
++    }
++    func qaPoll() {
++        let f = "/private/tmp/claude-501/s/890755976153/scratchpad/mt8/cmd.txt"
++        guard let s = try? String(contentsOfFile: f, encoding: .utf8), !s.isEmpty else { return }
++        try? "".write(toFile: f, atomically: true, encoding: .utf8)
++        for line in s.split(separator: "\n") {
++            let parts = line.split(separator: " ", maxSplits: 1).map(String.init)
++            switch parts[0] {
++            case "dump": updateMenu(); qaLog("=== MENU"); qaDump(menu)
++            case "press": // press a>b>c  (title substrings)
++                let path = parts[1].components(separatedBy: ">")
++                if let (m, i) = qaFind(menu, path) { qaLog("press '\(m.items[i].title)'"); m.performActionForItem(at: i) } else { qaLog("NOT FOUND \(parts[1])") }
++            case "slider": // simulate dragging the menu slider to value
++                if let sl = volumeSlider { sl.doubleValue = Double(parts[1])!; sliderChanged(sl); qaLog("slider -> \(parts[1]); label='\(volumeLabel?.stringValue ?? "")'") }
++            case "pressidx": let i = Int(parts[1])!; qaLog("pressidx \(i) '\(menu.items[i].title)'"); menu.performActionForItem(at: i)
++            case "mutebtn": toggleMute(); qaLog("mute button pressed")
++            case "silentcheck": UpdateManager.shared.checkForUpdates(silent: true); qaLog("silent check started")
++            case "icon": qaLog("statusIcon=\(statusItem.button?.image?.accessibilityDescription ?? "nil") title='\(statusItem.button?.title ?? "")' sym=\(statusItem.button?.image?.name() ?? "?")")
++            case "ax": qaLog("muteBtn.ax='\(muteButton?.image?.accessibilityDescription ?? "nil")' muteBtn.label='\(muteButton?.accessibilityLabel() ?? "nil")' slider.ax='\(volumeSlider?.accessibilityLabel() ?? "nil")' sliderValue=\(volumeSlider?.doubleValue ?? -1)")
++            case "popup": if let b = statusItem.button { let m = menu; let t = Timer(timeInterval: Double(parts.count > 1 ? parts[1] : "8")!, repeats: false) { _ in m.cancelTracking() }; RunLoop.main.add(t, forMode: .common); qaLog("popup"); b.performClick(nil) }
++            case "popsub": if let b = statusItem.button { let m = menu; let title = parts[1]; let t0 = Timer(timeInterval: 0.6, repeats: false) { _ in if let idx = m.items.firstIndex(where: { $0.title.contains(title) }) { m.performActionForItem(at: idx) } }; RunLoop.main.add(t0, forMode: .common); let t = Timer(timeInterval: 8, repeats: false) { _ in m.cancelTracking() }; RunLoop.main.add(t, forMode: .common); b.performClick(nil) }
++            case "snap": // snap <name> [submenuTitle] : open menu, render own windows to PNG
++                let name = parts.count > 1 ? parts[1].split(separator: " ")[0] : "menu"
++                let subT: String? = parts.count > 1 && parts[1].contains(" ") ? String(parts[1].split(separator: " ", maxSplits: 1)[1]) : nil
++                guard let b = statusItem.button else { break }
++                let m = menu
++                if let st = subT { let t0 = Timer(timeInterval: 0.7, repeats: false) { _ in if let idx = m.items.firstIndex(where: { $0.title.contains(st) }) { m.highlightItemQA(idx) } }; RunLoop.main.add(t0, forMode: .common) }
++                let t1 = Timer(timeInterval: 1.6, repeats: false) { [weak self] _ in
++                    var k = 0
++                    for w in NSApp.windows where w.isVisible {
++                        guard let v = w.contentView?.superview ?? w.contentView else { continue }
++                        guard let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { continue }
++                        v.cacheDisplay(in: v.bounds, to: rep)
++                        if let png = rep.representation(using: .png, properties: [:]) { let p = "/private/tmp/claude-501/s/890755976153/scratchpad/shots8/\(name)-\(k)-\(type(of: w)).png"; try? png.write(to: URL(fileURLWithPath: p)); self?.qaLog("saved \(p) \(Int(w.frame.width))x\(Int(w.frame.height))") }
++                        k += 1
++                    }
++                    m.cancelTracking()
++                }
++                RunLoop.main.add(t1, forMode: .common)
++                b.performClick(nil)
++            case "updfail": UpdateManager.shared.availableRelease = UpdateReleaseInfo(tagName: "v9.9.9", version: "9.9.9", tarballURL: URL(string: "https://nonexistent.invalid/x.tar.gz")!, checksumURL: URL(string: "https://nonexistent.invalid/x.sha256")!); qaLog("updfail: performUpdate"); UpdateManager.shared.performUpdate(); qaLog("isUpdating=\(UpdateManager.shared.isUpdating)")
++            case "updstate": qaLog("isUpdating=\(UpdateManager.shared.isUpdating) avail=\(UpdateManager.shared.availableUpdateVersion ?? "nil")")
++            default: qaLog("unknown \(line)")
++            }
++        }
++    }
++
+ }
++
++extension NSMenu { func highlightItemQA(_ i: Int) { let sel = NSSelectorFromString("highlightItem:"); if responds(to: sel) { perform(sel, with: items[i]) } } }
+--- src/AudioGuardEngine.swift	2026-12-29 14:01:08
++++ /private/tmp/claude-501/s/890755976153/scratchpad/mt8/AudioGuardEngine.swift	2026-12-29 15:05:28
+@@ -376,6 +376,7 @@
+     }
+     
+     private func sendNotification(title: String, body: String) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] NOTIFY \(title) | \(body)\n".data(using:.utf8)!); return
+         let center = UNUserNotificationCenter.current()
+         let content = UNMutableNotificationContent()
+         content.title = title
+--- src/AudioManager.swift	2026-12-29 13:58:51
++++ /private/tmp/claude-501/s/890755976153/scratchpad/mt8/AudioManager.swift	2026-12-29 15:05:28
+@@ -324,10 +324,11 @@
+         }
+     }
+     
+-    private static let outputPropertyListenerProc: AudioObjectPropertyListenerProc = { _, _, _, clientData in
++    private static let outputPropertyListenerProc: AudioObjectPropertyListenerProc = { objID, _, _, clientData in
+         guard let clientData = clientData else { return noErr }
+         let manager = Unmanaged<AudioManager>.fromOpaque(clientData).takeUnretainedValue()
+         DispatchQueue.main.async {
++            FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] listener fired dev=\(objID)\n".data(using:.utf8)!)
+             let state = manager.getVolume()
+             manager.onVolumeChanged.forEach { $0(state) }
+         }
+--- src/UpdateManager.swift	2026-12-29 13:58:51
++++ /private/tmp/claude-501/s/890755976153/scratchpad/mt8/UpdateManager.swift	2026-12-29 15:05:28
+@@ -8,7 +8,7 @@
+     
+     var onUpdateStatusChanged: (() -> Void)?
+     
+-    private(set) var availableRelease: UpdateReleaseInfo? = nil
++    var availableRelease: UpdateReleaseInfo? = nil
+     var availableUpdateVersion: String? { availableRelease?.version }
+     private(set) var isChecking: Bool = false
+     private(set) var isUpdating: Bool = false
+@@ -208,7 +208,8 @@
+         alert.alertStyle = .informational
+         alert.addButton(withTitle: "Install & Relaunch")
+         alert.addButton(withTitle: "Later")
+-        if alert.runModal() == .alertFirstButtonReturn {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] ALERT \(alert.messageText)\n".data(using:.utf8)!)
++        if false {
+             self.performUpdate()
+         }
+     }
+@@ -220,7 +221,7 @@
+         alert.informativeText = "You are running the latest version (v\(currentVersion))."
+         alert.alertStyle = .informational
+         alert.addButton(withTitle: "OK")
+-        alert.runModal()
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] ALERT \(alert.messageText) | \(alert.informativeText.replacingOccurrences(of: "\n", with: " "))\n".data(using:.utf8)!)
+     }
+     
+     private func showErrorAlert(title: String = "Update Check Failed", message: String) {
+@@ -230,10 +231,11 @@
+         alert.informativeText = message
+         alert.alertStyle = .warning
+         alert.addButton(withTitle: "OK")
+-        alert.runModal()
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] ALERT \(alert.messageText) | \(alert.informativeText.replacingOccurrences(of: "\n", with: " "))\n".data(using:.utf8)!)
+     }
+     
+     private func sendNotification(title: String, body: String) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] NOTIFY \(title) | \(body)\n".data(using:.utf8)!); return
+         let center = UNUserNotificationCenter.current()
+         let content = UNMutableNotificationContent()
+         content.title = title
