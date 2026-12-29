@@ -1,0 +1,7 @@
+{
+    guardedDeviceUIDs =     (
+    );
+    hasCleanedUpGuardedDefaultsV131 = 1;
+    lastNonVirtualOutputUID = "com.p5sys.jump.audio.driver_v001";
+    preferredOutputUID = "com.p5sys.jump.audio.driver_v001";
+}

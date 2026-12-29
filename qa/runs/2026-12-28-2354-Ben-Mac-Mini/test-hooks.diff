@@ -1,0 +1,118 @@
+--- /Users/benny2168/Antigravity/audioguard/src/main.swift	2026-12-26 21:44:19
++++ main.swift	2026-12-28 23:52:08
+@@ -786,6 +786,7 @@
+     }
+     
+     private func sendNotification(title: String, body: String) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] NOTIFY \(title) | \(body)\n".data(using:.utf8)!); return
+         let center = UNUserNotificationCenter.current()
+         let content = UNMutableNotificationContent()
+         content.title = title
+@@ -805,7 +806,7 @@
+     
+     var onUpdateStatusChanged: (() -> Void)?
+     
+-    private(set) var availableRelease: UpdateReleaseInfo? = nil
++    var availableRelease: UpdateReleaseInfo? = nil
+     var availableUpdateVersion: String? { availableRelease?.version }
+     private(set) var isChecking: Bool = false
+     private(set) var isUpdating: Bool = false
+@@ -996,7 +997,8 @@
+         alert.alertStyle = .informational
+         alert.addButton(withTitle: "Install & Relaunch")
+         alert.addButton(withTitle: "Later")
+-        if alert.runModal() == .alertFirstButtonReturn {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] ALERT \(alert.messageText)\n".data(using:.utf8)!)
++        if false {
+             self.performUpdate()
+         }
+     }
+@@ -1008,7 +1010,7 @@
+         alert.informativeText = "You are running the latest version (v\(currentVersion))."
+         alert.alertStyle = .informational
+         alert.addButton(withTitle: "OK")
+-        alert.runModal()
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] ALERT \(alert.messageText) | \(alert.informativeText.replacingOccurrences(of: "\n", with: " "))\n".data(using:.utf8)!)
+     }
+     
+     private func showErrorAlert(title: String = "Update Check Failed", message: String) {
+@@ -1018,10 +1020,11 @@
+         alert.informativeText = message
+         alert.alertStyle = .warning
+         alert.addButton(withTitle: "OK")
+-        alert.runModal()
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] ALERT \(alert.messageText) | \(alert.informativeText.replacingOccurrences(of: "\n", with: " "))\n".data(using:.utf8)!)
+     }
+     
+     private func sendNotification(title: String, body: String) {
++        FileHandle.standardError.write("[T \(String(format:"%.3f", Date().timeIntervalSince1970))] NOTIFY \(title) | \(body)\n".data(using:.utf8)!); return
+         let center = UNUserNotificationCenter.current()
+         let content = UNMutableNotificationContent()
+         content.title = title
+@@ -1042,7 +1045,7 @@
+     private var muteButton: NSButton?
+     
+     func applicationDidFinishLaunching(_ notification: Notification) {
+-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
++        /* QA copy: no notification permission prompt */
+         
+         setupStatusItem()
+         AudioGuardEngine.shared.start()
+@@ -1069,6 +1072,7 @@
+         
+         updateMenu()
+         updateStatusIcon()
++        Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.qaPoll() }
+     }
+     
+     private func setupStatusItem() {
+@@ -1533,7 +1537,49 @@
+     
+     @objc func quitApp() {
+         NSApplication.shared.terminate(nil)
++    }
++    func qaLog(_ m: String) { FileHandle.standardError.write("[QA] \(m)\n".data(using: .utf8)!) }
++    func qaDump(_ m: NSMenu, _ indent: String = "") {
++        for (i, it) in m.items.enumerated() {
++            if it.isSeparatorItem { qaLog("\(indent)\(i) ----"); continue }
++            var extra = ""
++            if let v = it.view { for sv in v.subviews { if let sl = sv as? NSSlider { extra += " slider=\(String(format: "%.2f", sl.doubleValue))" }; if let tf = sv as? NSTextField { extra += " label='\(tf.stringValue)'" } } }
++            qaLog("\(indent)\(i) [\(it.state == .on ? "x" : " ")]\(it.isEnabled ? "" : "(disabled)") \(it.title)\(it.keyEquivalent.isEmpty ? "" : " key=\(it.keyEquivalent)")\(extra)")
++            if let sub = it.submenu { qaDump(sub, indent + "    ") }
++        }
++    }
++    func qaFind(_ m: NSMenu, _ path: [String]) -> (NSMenu, Int)? {
++        guard let first = path.first, let idx = m.items.firstIndex(where: { $0.title.contains(first) }) else { return nil }
++        if path.count == 1 { return (m, idx) }
++        guard let sub = m.items[idx].submenu else { return nil }
++        return qaFind(sub, Array(path.dropFirst()))
+     }
++    func qaPoll() {
++        let f = "/private/tmp/claude-501/s/890755976153/scratchpad/mt6/cmd.txt"
++        guard let s = try? String(contentsOfFile: f, encoding: .utf8), !s.isEmpty else { return }
++        try? "".write(toFile: f, atomically: true, encoding: .utf8)
++        for line in s.split(separator: "\n") {
++            let parts = line.split(separator: " ", maxSplits: 1).map(String.init)
++            switch parts[0] {
++            case "dump": updateMenu(); qaLog("=== MENU"); qaDump(menu)
++            case "press": // press a>b>c  (title substrings)
++                let path = parts[1].components(separatedBy: ">")
++                if let (m, i) = qaFind(menu, path) { qaLog("press '\(m.items[i].title)'"); m.performActionForItem(at: i) } else { qaLog("NOT FOUND \(parts[1])") }
++            case "slider": // simulate dragging the menu slider to value
++                if let sl = volumeSlider { sl.doubleValue = Double(parts[1])!; sliderChanged(sl); qaLog("slider -> \(parts[1]); label='\(volumeLabel?.stringValue ?? "")'") }
++            case "mutebtn": toggleMute(); qaLog("mute button pressed")
++            case "silentcheck": UpdateManager.shared.checkForUpdates(silent: true); qaLog("silent check started")
++            case "icon": qaLog("statusIcon=\(statusItem.button?.image?.accessibilityDescription ?? "nil") title='\(statusItem.button?.title ?? "")' sym=\(statusItem.button?.image?.name() ?? "?")")
++            case "ax": qaLog("muteBtn.ax='\(muteButton?.image?.accessibilityDescription ?? "nil")' muteBtn.label='\(muteButton?.accessibilityLabel() ?? "nil")' slider.ax='\(volumeSlider?.accessibilityLabel() ?? "nil")' sliderValue=\(volumeSlider?.doubleValue ?? -1)")
++            case "popup": if let b = statusItem.button { let m = menu; let t = Timer(timeInterval: Double(parts.count > 1 ? parts[1] : "8")!, repeats: false) { _ in m.cancelTracking() }; RunLoop.main.add(t, forMode: .common); qaLog("popup"); b.performClick(nil) }
++            case "popsub": if let b = statusItem.button { let m = menu; let title = parts[1]; let t0 = Timer(timeInterval: 0.6, repeats: false) { _ in if let idx = m.items.firstIndex(where: { $0.title.contains(title) }) { m.performActionForItem(at: idx) } }; RunLoop.main.add(t0, forMode: .common); let t = Timer(timeInterval: 8, repeats: false) { _ in m.cancelTracking() }; RunLoop.main.add(t, forMode: .common); b.performClick(nil) }
++            case "updfail": UpdateManager.shared.availableRelease = UpdateReleaseInfo(tagName: "v9.9.9", version: "9.9.9", tarballURL: URL(string: "https://nonexistent.invalid/x.tar.gz")!, checksumURL: URL(string: "https://nonexistent.invalid/x.sha256")!); qaLog("updfail: performUpdate"); UpdateManager.shared.performUpdate(); qaLog("isUpdating=\(UpdateManager.shared.isUpdating)")
++            case "updstate": qaLog("isUpdating=\(UpdateManager.shared.isUpdating) avail=\(UpdateManager.shared.availableUpdateVersion ?? "nil")")
++            default: qaLog("unknown \(line)")
++            }
++        }
++    }
++
+ }
+ 
+ // MARK: - Main Entry Point
