@@ -344,3 +344,68 @@ enum UpdateReleaseParser {
         return isHex ? hex : nil
     }
 }
+
+// MARK: - Volume State & Display
+struct VolumeState: Equatable {
+    let volume: Float
+    let isMuted: Bool
+    let hasVolumeControl: Bool
+}
+
+enum VolumeDisplayHelper {
+    static func statusSymbolName(for state: VolumeState) -> String {
+        if state.isMuted {
+            return "speaker.slash.fill"
+        }
+        if !state.hasVolumeControl {
+            return "speaker.fill"
+        }
+        if state.volume == 0 {
+            return "speaker.slash.fill"
+        }
+        if state.volume < 0.33 {
+            return "speaker.wave.1.fill"
+        }
+        if state.volume < 0.66 {
+            return "speaker.wave.2.fill"
+        }
+        return "speaker.wave.3.fill"
+    }
+
+    static func menuSymbolName(for state: VolumeState) -> String {
+        if state.isMuted {
+            return "speaker.slash.fill"
+        }
+        if !state.hasVolumeControl {
+            return "speaker.fill"
+        }
+        return state.volume < 0.5 ? "speaker.wave.1.fill" : "speaker.wave.3.fill"
+    }
+
+    static func labelText(for state: VolumeState) -> String {
+        if !state.hasVolumeControl {
+            return "Fixed volume"
+        }
+        if state.isMuted {
+            return "Muted"
+        }
+        return "\(Int(round(state.volume * 100)))%"
+    }
+}
+
+// MARK: - Update Notification Policy
+enum UpdateNotificationPolicy {
+    static let lastNotifiedVersionKey = "lastNotifiedUpdateVersion"
+
+    /// Returns true only when a silent check finds a newer remote version that hasn't been notified yet.
+    static func shouldNotify(
+        remoteVersion: String,
+        currentVersion: String,
+        lastNotifiedVersion: String?,
+        silent: Bool
+    ) -> Bool {
+        guard silent else { return false }
+        guard VersionComparator.isVersion(remoteVersion, newerThan: currentVersion) else { return false }
+        return lastNotifiedVersion != remoteVersion
+    }
+}

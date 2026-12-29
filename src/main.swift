@@ -10,7 +10,7 @@ class AudioManager {
     var onDevicesChanged: [() -> Void] = []
     var onDefaultOutputChanged: [(AudioDevice?) -> Void] = []
     var onDefaultInputChanged: [(AudioDevice?) -> Void] = []
-    var onVolumeChanged: [(Float, Bool) -> Void] = []
+    var onVolumeChanged: [(VolumeState) -> Void] = []
     
     private var currentOutputID: AudioObjectID = 0
     private var cachedDevices: [AudioDevice]?
@@ -184,19 +184,30 @@ class AudioManager {
     }
     
     // MARK: - Volume Management
-    func getVolume() -> (volume: Float, isMuted: Bool) {
-        guard let output = getDefaultOutputDevice() else { return (1.0, false) }
+    func getVolume() -> VolumeState {
+        guard let output = getDefaultOutputDevice() else {
+            return VolumeState(volume: 1.0, isMuted: false, hasVolumeControl: false)
+        }
         var vol: Float32 = 0.0
         var size = UInt32(MemoryLayout<Float32>.size)
-        
-        var addr = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyVolumeScalar,
-            mScope: kAudioDevicePropertyScopeOutput,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        if AudioObjectGetPropertyData(output.id, &addr, 0, nil, &size, &vol) != noErr {
-            addr.mElement = 1
-            _ = AudioObjectGetPropertyData(output.id, &addr, 0, nil, &size, &vol)
+        var hasVolumeControl = false
+
+        let elements: [AudioObjectPropertyElement] = [kAudioObjectPropertyElementMain, 1, 2]
+        for element in elements {
+            var addr = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyVolumeScalar,
+                mScope: kAudioDevicePropertyScopeOutput,
+                mElement: element
+            )
+            if AudioObjectHasProperty(output.id, &addr) {
+                var isSettable: DarwinBoolean = false
+                let settableStatus = AudioObjectIsPropertySettable(output.id, &addr, &isSettable)
+                if settableStatus == noErr && isSettable.boolValue &&
+                   AudioObjectGetPropertyData(output.id, &addr, 0, nil, &size, &vol) == noErr {
+                    hasVolumeControl = true
+                    break
+                }
+            }
         }
         
         var mute: UInt32 = 0
@@ -211,7 +222,11 @@ class AudioManager {
             _ = AudioObjectGetPropertyData(output.id, &muteAddr, 0, nil, &muteSize, &mute)
         }
         
-        return (max(0.0, min(1.0, vol)), mute != 0)
+        return VolumeState(
+            volume: max(0.0, min(1.0, vol)),
+            isMuted: mute != 0,
+            hasVolumeControl: hasVolumeControl
+        )
     }
     
     func setVolume(_ volume: Float) {
@@ -295,7 +310,7 @@ class AudioManager {
         let manager = Unmanaged<AudioManager>.fromOpaque(clientData).takeUnretainedValue()
         DispatchQueue.main.async {
             let state = manager.getVolume()
-            manager.onVolumeChanged.forEach { $0(state.volume, state.isMuted) }
+            manager.onVolumeChanged.forEach { $0(state) }
         }
         return noErr
     }
@@ -581,8 +596,9 @@ class AudioGuardEngine {
             self?.handleDefaultInputChange(current: current)
         }
         
-        AudioManager.shared.onVolumeChanged.append { volume, isMuted in
-            VolumeHUD.shared.show(volume: volume, isMuted: isMuted)
+        AudioManager.shared.onVolumeChanged.append { state in
+            guard state.hasVolumeControl else { return }
+            VolumeHUD.shared.show(volume: state.volume, isMuted: state.isMuted)
         }
         
         pollGuardedDevices()
@@ -818,7 +834,7 @@ class UpdateManager {
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.10"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.11"
     }
     
     func startPeriodicChecks() {
@@ -860,10 +876,19 @@ class UpdateManager {
                 
                 if hasUpdate {
                     if silent {
-                        self.sendNotification(
-                            title: "AudioGuard Update Available",
-                            body: "Version \(remoteRelease.version) is ready. Click the AudioGuard menu bar icon to install."
-                        )
+                        let lastNotified = UserDefaults.standard.string(forKey: UpdateNotificationPolicy.lastNotifiedVersionKey)
+                        if UpdateNotificationPolicy.shouldNotify(
+                            remoteVersion: remoteRelease.version,
+                            currentVersion: self.currentVersion,
+                            lastNotifiedVersion: lastNotified,
+                            silent: true
+                        ) {
+                            UserDefaults.standard.set(remoteRelease.version, forKey: UpdateNotificationPolicy.lastNotifiedVersionKey)
+                            self.sendNotification(
+                                title: "AudioGuard Update Available",
+                                body: "Version \(remoteRelease.version) is ready. Click the AudioGuard menu bar icon to install."
+                            )
+                        }
                     } else {
                         self.showUpdateAvailableAlert(newVersion: remoteRelease.version)
                     }
@@ -1068,8 +1093,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         AudioManager.shared.onDefaultInputChanged.append { [weak self] _ in
             self?.updateMenu()
         }
-        AudioManager.shared.onVolumeChanged.append { [weak self] vol, muted in
-            self?.updateVolumeControls(vol: vol, muted: muted)
+        AudioManager.shared.onVolumeChanged.append { [weak self] state in
+            self?.updateVolumeControls(state: state)
             self?.updateStatusIcon()
         }
         
@@ -1085,20 +1110,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     
     func updateStatusIcon() {
         guard let button = statusItem.button else { return }
-        let (volume, isMuted) = AudioManager.shared.getVolume()
+        let state = AudioManager.shared.getVolume()
         
         button.title = "" // Keep title completely clear of text (no " Remote" text in menu bar)
         
-        let symbolName: String
-        if isMuted || volume == 0 {
-            symbolName = "speaker.slash.fill"
-        } else if volume < 0.33 {
-            symbolName = "speaker.wave.1.fill"
-        } else if volume < 0.66 {
-            symbolName = "speaker.wave.2.fill"
-        } else {
-            symbolName = "speaker.wave.3.fill"
-        }
+        let symbolName = VolumeDisplayHelper.statusSymbolName(for: state)
         button.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "AudioGuard Sound Control")
     }
     
@@ -1107,7 +1123,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         let currentOut = AudioManager.shared.getDefaultOutputDevice()
         let currentIn = AudioManager.shared.getDefaultInputDevice()
-        let (volume, isMuted) = AudioManager.shared.getVolume()
+        let volumeState = AudioManager.shared.getVolume()
         let activeGuarded = AudioGuardEngine.shared.activeGuardedDeviceName
         
         // -------------------------------------------------------------
@@ -1150,7 +1166,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // -------------------------------------------------------------
         // 2. VOLUME CONTROL SLIDER (Interactive Menu Item)
         // -------------------------------------------------------------
-        let volumeView = createVolumeControlView(volume: volume, isMuted: isMuted)
+        let volumeView = createVolumeControlView(state: volumeState)
         let volumeItem = NSMenuItem()
         volumeItem.view = volumeView
         menu.addItem(volumeItem)
@@ -1363,7 +1379,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(quitItem)
     }
     
-    private func createVolumeControlView(volume: Float, isMuted: Bool) -> NSView {
+    private func createVolumeControlView(state: VolumeState) -> NSView {
         let container = NSView(frame: NSRect(x: 0, y: 0, width: 280, height: 38))
         
         // Mute Button / Icon
@@ -1372,22 +1388,29 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         muteBtn.isBordered = false
         muteBtn.target = self
         muteBtn.action = #selector(toggleMute)
-        let iconName = isMuted ? "speaker.slash.fill" : (volume < 0.5 ? "speaker.wave.1.fill" : "speaker.wave.3.fill")
-        muteBtn.image = NSImage(systemSymbolName: iconName, accessibilityDescription: "Mute")
+        muteBtn.isEnabled = state.hasVolumeControl
+        let iconName = VolumeDisplayHelper.menuSymbolName(for: state)
+        muteBtn.image = NSImage(systemSymbolName: iconName, accessibilityDescription: state.hasVolumeControl ? "Mute" : "Fixed volume")
         container.addSubview(muteBtn)
         self.muteButton = muteBtn
         
         // Slider
-        let slider = NSSlider(value: Double(volume), minValue: 0.0, maxValue: 1.0, target: self, action: #selector(sliderChanged(_:)))
-        slider.frame = NSRect(x: 42, y: 8, width: 175, height: 22)
+        let sliderValue = state.hasVolumeControl ? Double(state.volume) : 0.0
+        let slider = NSSlider(value: sliderValue, minValue: 0.0, maxValue: 1.0, target: self, action: #selector(sliderChanged(_:)))
+        slider.frame = state.hasVolumeControl
+            ? NSRect(x: 42, y: 8, width: 175, height: 22)
+            : NSRect(x: 42, y: 8, width: 140, height: 22)
         slider.isContinuous = true
+        slider.isEnabled = state.hasVolumeControl
         container.addSubview(slider)
         self.volumeSlider = slider
         
-        // Percentage Label
-        let percent = Int(round(volume * 100))
-        let label = NSTextField(labelWithString: isMuted ? "Muted" : "\(percent)%")
-        label.frame = NSRect(x: 222, y: 10, width: 50, height: 18)
+        // Percentage / Fixed Volume Label
+        let label = NSTextField(labelWithString: VolumeDisplayHelper.labelText(for: state))
+        label.frame = state.hasVolumeControl
+            ? NSRect(x: 222, y: 10, width: 50, height: 18)
+            : NSRect(x: 188, y: 10, width: 84, height: 18)
+        label.alignment = state.hasVolumeControl ? .left : .right
         label.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
         label.textColor = .secondaryLabelColor
         container.addSubview(label)
@@ -1397,24 +1420,29 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     @objc func sliderChanged(_ sender: NSSlider) {
+        let current = AudioManager.shared.getVolume()
+        guard current.hasVolumeControl else { return }
         let val = Float(sender.doubleValue)
         AudioManager.shared.setVolume(val)
-        let (_, isMuted) = AudioManager.shared.getVolume()
-        updateVolumeControls(vol: val, muted: isMuted)
+        let updated = AudioManager.shared.getVolume()
+        updateVolumeControls(state: VolumeState(volume: val, isMuted: updated.isMuted, hasVolumeControl: updated.hasVolumeControl))
         updateStatusIcon()
     }
     
     @objc func toggleMute() {
-        let (_, isMuted) = AudioManager.shared.getVolume()
-        AudioManager.shared.setMuted(!isMuted)
+        let state = AudioManager.shared.getVolume()
+        guard state.hasVolumeControl else { return }
+        AudioManager.shared.setMuted(!state.isMuted)
         updateMenu()
         updateStatusIcon()
     }
     
-    func updateVolumeControls(vol: Float, muted: Bool) {
-        volumeSlider?.doubleValue = Double(vol)
-        volumeLabel?.stringValue = muted ? "Muted" : "\(Int(round(vol * 100)))%"
-        let iconName = muted ? "speaker.slash.fill" : (vol < 0.5 ? "speaker.wave.1.fill" : "speaker.wave.3.fill")
+    func updateVolumeControls(state: VolumeState) {
+        volumeSlider?.isEnabled = state.hasVolumeControl
+        volumeSlider?.doubleValue = state.hasVolumeControl ? Double(state.volume) : 0.0
+        volumeLabel?.stringValue = VolumeDisplayHelper.labelText(for: state)
+        muteButton?.isEnabled = state.hasVolumeControl
+        let iconName = VolumeDisplayHelper.menuSymbolName(for: state)
         muteButton?.image = NSImage(systemSymbolName: iconName, accessibilityDescription: nil)
     }
     

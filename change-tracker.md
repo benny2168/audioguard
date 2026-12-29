@@ -1,5 +1,13 @@
 # Change Tracker
 
+## 2026-12-29 - Version 1.3.11: Fix Fixed-Volume Output Icon/Slider & Deduplicate Update Notifications
+- **Refs:** #15 (`[AUD-012]`), #16 (`[AUD-013]`)
+- **Root Cause (#15):** `AudioManager.getVolume()` returned `(0.0, false)` when an output device (such as HDMI or Jump Desktop Audio) lacked `kAudioDevicePropertyVolumeScalar`, causing `updateStatusIcon()` to treat `volume == 0` as muted (`speaker.slash.fill`) and the menu slider to show `0%` while ignoring drags.
+- **Fix (#15):** Introduced `VolumeState` and `VolumeDisplayHelper` in `src/AudioGuardLogic.swift`; `AudioManager.getVolume()` now checks `AudioObjectHasProperty` and `AudioObjectIsPropertySettable` on elements `main`, `1`, and `2` to set `hasVolumeControl`. Fixed-volume outputs now show `speaker.fill` in the menu bar, disable the slider and mute button, display `"Fixed volume"`, and suppress the floating volume HUD.
+- **Root Cause (#16):** `UpdateManager.checkForUpdates(silent:)` posted a new macOS notification on every 15-minute silent check while an update was available, without tracking which version was already announced.
+- **Fix (#16):** Added `UpdateNotificationPolicy` in `src/AudioGuardLogic.swift` and persisted `lastNotifiedUpdateVersion` in `UserDefaults.standard` so silent checks notify only once per new remote version while keeping the menu's `"🚀 Update Available"` banner visible.
+- **Validation:** `./tests/run_tests.sh`, `./build.sh`, `audit-security.mjs`, `audit-pii.mjs`, and GitHub Release `v1.3.11` verification passed.
+
 ## 2026-12-29 - Version 1.3.10: Fix First-Run Guarded Drivers & Real Preferred Output Selection
 - **Refs:** #14 (`[AUD-011]`)
 - **Root Cause:** In `AudioGuardEngine.start()`, the v1.3.1 cleanup migration ran before first-run `guardedDeviceUIDs` seeding, persisting an empty `[]` on clean installs so Jump Desktop drivers were never guarded; `preferredOutputUID` initialization then accepted the active unguarded Jump virtual output instead of a real hardware output.

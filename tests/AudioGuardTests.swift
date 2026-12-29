@@ -369,6 +369,53 @@ struct AudioGuardTestRunner {
             check(UpdateReleaseParser.parseSHA256(from: "not-a-hash  file.tar.gz") == nil, "Should reject non-hex SHA-256")
         }
 
+        // MARK: - Volume Display Helper Tests (#15)
+        do {
+            let fixed = VolumeState(volume: 0.0, isMuted: false, hasVolumeControl: false)
+            check(VolumeDisplayHelper.statusSymbolName(for: fixed) == "speaker.fill", "Fixed-volume output should use speaker.fill instead of muted icon")
+            check(VolumeDisplayHelper.menuSymbolName(for: fixed) == "speaker.fill", "Fixed-volume menu button should use speaker.fill")
+            check(VolumeDisplayHelper.labelText(for: fixed) == "Fixed volume", "Fixed-volume label should say Fixed volume")
+
+            let fixedMuted = VolumeState(volume: 0.0, isMuted: true, hasVolumeControl: false)
+            check(VolumeDisplayHelper.statusSymbolName(for: fixedMuted) == "speaker.slash.fill", "Explicitly muted fixed-volume output should still show speaker.slash.fill")
+
+            let zeroVol = VolumeState(volume: 0.0, isMuted: false, hasVolumeControl: true)
+            check(VolumeDisplayHelper.statusSymbolName(for: zeroVol) == "speaker.slash.fill", "0% software volume should show speaker.slash.fill")
+            check(VolumeDisplayHelper.labelText(for: zeroVol) == "0%", "0% software volume should show 0%")
+
+            let halfVol = VolumeState(volume: 0.5, isMuted: false, hasVolumeControl: true)
+            check(VolumeDisplayHelper.statusSymbolName(for: halfVol) == "speaker.wave.2.fill", "50% software volume should show speaker.wave.2.fill")
+            check(VolumeDisplayHelper.labelText(for: halfVol) == "50%", "50% software volume should show 50%")
+
+            let mutedVol = VolumeState(volume: 0.5, isMuted: true, hasVolumeControl: true)
+            check(VolumeDisplayHelper.statusSymbolName(for: mutedVol) == "speaker.slash.fill", "Muted software volume should show speaker.slash.fill")
+            check(VolumeDisplayHelper.labelText(for: mutedVol) == "Muted", "Muted software volume should show Muted")
+        }
+
+        // MARK: - Update Notification Policy Tests (#16)
+        do {
+            check(
+                UpdateNotificationPolicy.shouldNotify(remoteVersion: "1.3.11", currentVersion: "1.3.10", lastNotifiedVersion: nil, silent: true),
+                "First silent check for a newer version should notify"
+            )
+            check(
+                !UpdateNotificationPolicy.shouldNotify(remoteVersion: "1.3.11", currentVersion: "1.3.10", lastNotifiedVersion: "1.3.11", silent: true),
+                "Repeat silent check for same version should not notify again"
+            )
+            check(
+                UpdateNotificationPolicy.shouldNotify(remoteVersion: "1.3.12", currentVersion: "1.3.10", lastNotifiedVersion: "1.3.11", silent: true),
+                "Silent check for a newer version than lastNotifiedVersion should notify"
+            )
+            check(
+                !UpdateNotificationPolicy.shouldNotify(remoteVersion: "1.3.11", currentVersion: "1.3.10", lastNotifiedVersion: nil, silent: false),
+                "Manual check should not send a banner notification (uses alert)"
+            )
+            check(
+                !UpdateNotificationPolicy.shouldNotify(remoteVersion: "1.3.10", currentVersion: "1.3.10", lastNotifiedVersion: nil, silent: true),
+                "Same version should not notify"
+            )
+        }
+
         if failures > 0 {
             fputs("❌ \(failures) test(s) failed\n", stderr)
             exit(1)

@@ -1,7 +1,7 @@
 # Current State
 
 ## Active Status
-- Version: 1.3.10
+- Version: 1.3.11
 - Repository: `benny2168/audioguard`
 - Deployed on: Mac Studio (Apple M2 Max, macOS 26.3)
 - Application Path: `/Applications/AudioGuard.app`
@@ -26,4 +26,6 @@
 - Multi-step fallback chain when `preferredOutputUID` is disconnected (preferred → last non-virtual → visible real output → visible output → any unguarded output), with one-shot failure notification and accurate menu status.
 - Unit test suite (`tests/run_tests.sh`, `tests/AudioGuardTests.swift`) covering virtual driver detection, version comparison, fallback output selection, release metadata parsing, and startup defaults/migration (`StartupDefaultsResolver` in `src/AudioGuardLogic.swift`).
 - Clean first-run seeding of Jump Desktop guarded drivers and real (non-virtual, non-Jump) `preferredOutputUID` selection, one-time v1.3.10 repair for prior empty-guarded installs, and accurate `"⚪ AudioGuard: No Drivers Guarded"` status when no drivers are selected.
+- Accurate menu bar icon (`speaker.fill`) and disabled `"Fixed volume"` menu slider/mute state on output devices without settable `kAudioDevicePropertyVolumeScalar` (e.g. HDMI displays, Jump Desktop Audio).
+- Once-per-version silent update notifications (`lastNotifiedUpdateVersion` in `UserDefaults`) so 15-minute periodic update checks do not spam duplicate banners.
 - Tested and running live in the macOS Menu Bar.
