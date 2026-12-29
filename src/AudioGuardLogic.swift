@@ -10,6 +10,18 @@ struct AudioDevice: Identifiable, Hashable {
     let isOutput: Bool
     let isVirtual: Bool
 
+    /// True when this device is a remote desktop streaming driver guarded by default on new installs.
+    var isDefaultGuardedDriver: Bool {
+        AudioDevice.isDefaultGuardedDriver(name: name, uid: uid)
+    }
+
+    /// Detects whether an audio device is a remote desktop streaming driver that should be guarded by default.
+    static func isDefaultGuardedDriver(name: String, uid: String) -> Bool {
+        let n = name.lowercased()
+        let u = uid.lowercased()
+        return u.contains("jump") || n.contains("jump")
+    }
+
     /// Detects whether an audio device is a virtual/conferencing driver by name or UID.
     static func detectIsVirtual(name: String, uid: String) -> Bool {
         let n = name.lowercased()
@@ -79,6 +91,161 @@ enum FallbackSelector {
         outputs.filter { !isGuarded($0) }.forEach(addCandidate)
 
         return candidates
+    }
+}
+
+// MARK: - Startup Defaults Resolution
+struct StartupDefaultsInput {
+    let devices: [AudioDevice]
+    let currentDefaultOutput: AudioDevice?
+    let savedGuardedUIDs: [String]?
+    let savedPreferredOutputUID: String?
+    let savedLastNonVirtualOutputUID: String?
+    let hiddenOutputUIDs: Set<String>
+    let hasCleanedUpGuardedDefaultsV131: Bool
+    let hasRepairedBrokenFirstRunV1310: Bool
+}
+
+struct StartupDefaultsOutput: Equatable {
+    /// Guarded UIDs to persist (`nil` keeps the `UserDefaults` key unset when no Jump drivers exist yet).
+    let persistedGuardedUIDs: Set<String>?
+    let preferredOutputUID: String?
+    let lastNonVirtualOutputUID: String?
+    let hasCleanedUpGuardedDefaultsV131: Bool
+    let hasRepairedBrokenFirstRunV1310: Bool
+
+    var activeGuardedUIDs: Set<String> {
+        persistedGuardedUIDs ?? []
+    }
+}
+
+enum StartupDefaultsResolver {
+    /// Selects a safe real (non-virtual, unguarded, non-Jump) initial `preferredOutputUID`:
+    /// 1. Current default output, when it is a real unguarded output
+    /// 2. Built-in speakers (`BuiltInSpeakerDevice` or built-in speaker output)
+    /// 3. First real unguarded output
+    /// Never returns a virtual or Jump driver.
+    static func selectInitialPreferredOutput(
+        devices: [AudioDevice],
+        currentDefaultOutput: AudioDevice?,
+        guardedUIDs: Set<String>,
+        hiddenOutputUIDs: Set<String> = []
+    ) -> AudioDevice? {
+        let realOutputs = devices.filter { dev in
+            dev.isOutput &&
+            !dev.isVirtual &&
+            !guardedUIDs.contains(dev.uid) &&
+            !dev.isDefaultGuardedDriver
+        }
+        guard !realOutputs.isEmpty else { return nil }
+
+        let visibleRealOutputs = realOutputs.filter { !hiddenOutputUIDs.contains($0.uid) }
+        let pool = visibleRealOutputs.isEmpty ? realOutputs : visibleRealOutputs
+
+        if let current = currentDefaultOutput,
+           let matchedCurrent = pool.first(where: { $0.uid == current.uid }) {
+            return matchedCurrent
+        }
+
+        if let exactBuiltIn = pool.first(where: { $0.uid == "BuiltInSpeakerDevice" }) {
+            return exactBuiltIn
+        }
+
+        if let namedSpeaker = pool.first(where: {
+            let u = $0.uid.lowercased()
+            let n = $0.name.lowercased()
+            return u.contains("builtinspeaker") || n.contains("speakers") || n.contains("built-in speaker")
+        }) {
+            return namedSpeaker
+        }
+
+        return pool.first
+    }
+
+    static func resolve(_ input: StartupDefaultsInput) -> StartupDefaultsOutput {
+        let deviceByUID = Dictionary(input.devices.map { ($0.uid, $0) }, uniquingKeysWith: { first, _ in first })
+        let defaultGuarded = Set(
+            input.devices
+                .filter { $0.isDefaultGuardedDriver }
+                .map { $0.uid }
+        )
+
+        let persistedGuarded: Set<String>?
+        if let saved = input.savedGuardedUIDs {
+            var current = Set(saved)
+            if !input.hasCleanedUpGuardedDefaultsV131 {
+                // Legacy pre-v1.3.1 cleanup: keep only remote desktop streaming drivers
+                current = current.filter { uid in
+                    let name = deviceByUID[uid]?.name ?? ""
+                    return AudioDevice.isDefaultGuardedDriver(name: name, uid: uid)
+                }
+            }
+            if !input.hasRepairedBrokenFirstRunV1310 && current.isEmpty {
+                // One-time repair for v1.3.1–v1.3.9 installs where migration saved `[]` before first-run seeding
+                persistedGuarded = defaultGuarded.isEmpty ? nil : defaultGuarded
+            } else {
+                persistedGuarded = current
+            }
+        } else {
+            // First run: guard installed Jump drivers by default; leave key unset if none exist yet
+            persistedGuarded = defaultGuarded.isEmpty ? nil : defaultGuarded
+        }
+
+        let activeGuarded = persistedGuarded ?? []
+
+        func isVirtualOrGuarded(_ uid: String) -> Bool {
+            if activeGuarded.contains(uid) { return true }
+            let dev = deviceByUID[uid]
+            if AudioDevice.isDefaultGuardedDriver(name: dev?.name ?? "", uid: uid) { return true }
+            if dev?.isVirtual == true { return true }
+            return false
+        }
+
+        var preferredUID = input.savedPreferredOutputUID
+        if !input.hasRepairedBrokenFirstRunV1310, let pref = preferredUID {
+            let dev = deviceByUID[pref]
+            if activeGuarded.contains(pref) || AudioDevice.isDefaultGuardedDriver(name: dev?.name ?? "", uid: pref) {
+                preferredUID = nil
+            }
+        }
+
+        var lastNonVirtualUID = input.savedLastNonVirtualOutputUID
+        if !input.hasRepairedBrokenFirstRunV1310, let last = lastNonVirtualUID, isVirtualOrGuarded(last) {
+            lastNonVirtualUID = nil
+        }
+
+        if preferredUID == nil {
+            if let initial = selectInitialPreferredOutput(
+                devices: input.devices,
+                currentDefaultOutput: input.currentDefaultOutput,
+                guardedUIDs: activeGuarded,
+                hiddenOutputUIDs: input.hiddenOutputUIDs
+            ) {
+                preferredUID = initial.uid
+                if lastNonVirtualUID == nil {
+                    lastNonVirtualUID = initial.uid
+                }
+            }
+        } else if lastNonVirtualUID == nil {
+            if let pref = preferredUID, !isVirtualOrGuarded(pref) {
+                lastNonVirtualUID = pref
+            } else if let initial = selectInitialPreferredOutput(
+                devices: input.devices,
+                currentDefaultOutput: input.currentDefaultOutput,
+                guardedUIDs: activeGuarded,
+                hiddenOutputUIDs: input.hiddenOutputUIDs
+            ) {
+                lastNonVirtualUID = initial.uid
+            }
+        }
+
+        return StartupDefaultsOutput(
+            persistedGuardedUIDs: persistedGuarded,
+            preferredOutputUID: preferredUID,
+            lastNonVirtualOutputUID: lastNonVirtualUID,
+            hasCleanedUpGuardedDefaultsV131: true,
+            hasRepairedBrokenFirstRunV1310: true
+        )
     }
 }
 

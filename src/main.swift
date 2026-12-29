@@ -564,35 +564,12 @@ class AudioGuardEngine {
     private var hasNotifiedNoFallbackOutput: Bool = false
     
     func start() {
-        // One-time migration for v1.3.1: remove audio utility / interface drivers (Dante DVS, Loopback, BlackHole) from guarded set if they were auto-added
-        if !defaults.bool(forKey: "hasCleanedUpGuardedDefaultsV131") {
-            var current = guardedDeviceUIDs
-            current = current.filter { uid in
-                let u = uid.lowercased()
-                return u.contains("jump") // Only keep true remote desktop drivers (e.g. Jump Desktop)
-            }
-            guardedDeviceUIDs = current
-            defaults.set(true, forKey: "hasCleanedUpGuardedDefaultsV131")
-        }
+        syncStartupDefaults()
         
-        // Initialize guarded devices list with remote streaming drivers (e.g. Jump Desktop) by default if first run
-        if defaults.object(forKey: "guardedDeviceUIDs") == nil {
-            let remoteVirtuals = AudioManager.shared.getAllDevices().filter { 
-                let u = $0.uid.lowercased()
-                let n = $0.name.lowercased()
-                return u.contains("jump") || n.contains("jump")
-            }
-            guardedDeviceUIDs = Set(remoteVirtuals.map { $0.uid })
-        }
-        
-        // Register default preferred if not set
-        if preferredOutputUID == nil {
-            if let current = AudioManager.shared.getDefaultOutputDevice(), !isGuarded(uid: current.uid) {
-                preferredOutputUID = current.uid
-                lastNonVirtualOutputUID = current.uid
-            } else if let speaker = AudioManager.shared.getAllDevices().first(where: { $0.uid == "BuiltInSpeakerDevice" }) {
-                preferredOutputUID = speaker.uid
-                lastNonVirtualOutputUID = speaker.uid
+        AudioManager.shared.onDevicesChanged.append { [weak self] in
+            guard let self = self else { return }
+            if self.defaults.object(forKey: "guardedDeviceUIDs") == nil || self.preferredOutputUID == nil {
+                self.syncStartupDefaults()
             }
         }
         
@@ -608,10 +585,37 @@ class AudioGuardEngine {
             VolumeHUD.shared.show(volume: volume, isMuted: isMuted)
         }
         
+        pollGuardedDevices()
+        
         // Polling timer to watch running state of guarded virtual devices
         checkTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
             self?.pollGuardedDevices()
         }
+    }
+    
+    private func syncStartupDefaults() {
+        let allDevices = AudioManager.shared.getAllDevices()
+        let resolved = StartupDefaultsResolver.resolve(
+            StartupDefaultsInput(
+                devices: allDevices,
+                currentDefaultOutput: AudioManager.shared.getDefaultOutputDevice(),
+                savedGuardedUIDs: defaults.stringArray(forKey: "guardedDeviceUIDs"),
+                savedPreferredOutputUID: preferredOutputUID,
+                savedLastNonVirtualOutputUID: lastNonVirtualOutputUID,
+                hiddenOutputUIDs: hiddenOutputUIDs,
+                hasCleanedUpGuardedDefaultsV131: defaults.bool(forKey: "hasCleanedUpGuardedDefaultsV131"),
+                hasRepairedBrokenFirstRunV1310: defaults.bool(forKey: "hasRepairedBrokenFirstRunV1310")
+            )
+        )
+        if let guarded = resolved.persistedGuardedUIDs {
+            guardedDeviceUIDs = guarded
+        } else {
+            defaults.removeObject(forKey: "guardedDeviceUIDs")
+        }
+        preferredOutputUID = resolved.preferredOutputUID
+        lastNonVirtualOutputUID = resolved.lastNonVirtualOutputUID
+        defaults.set(resolved.hasCleanedUpGuardedDefaultsV131, forKey: "hasCleanedUpGuardedDefaultsV131")
+        defaults.set(resolved.hasRepairedBrokenFirstRunV1310, forKey: "hasRepairedBrokenFirstRunV1310")
     }
     
     func isGuarded(uid: String) -> Bool {
@@ -699,7 +703,9 @@ class AudioGuardEngine {
         
         if !isGuarded(uid: current.uid) {
             endedSessionSuppressedUIDs.removeAll()
-            lastNonVirtualOutputUID = current.uid
+            if !current.isVirtual && !current.isDefaultGuardedDriver {
+                lastNonVirtualOutputUID = current.uid
+            }
         } else {
             // Any other guarded device becoming default clears suppression for different UIDs
             endedSessionSuppressedUIDs = endedSessionSuppressedUIDs.filter { $0 == current.uid }
@@ -812,7 +818,7 @@ class UpdateManager {
     private(set) var lastCheckTime: Date? = nil
     
     var currentVersion: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.9"
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.10"
     }
     
     func startPeriodicChecks() {
@@ -1165,6 +1171,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             statusTitle = "🟡 Guarded Driver Active: \(cur.name)"
         } else if preferredMissing {
             statusTitle = "🟠 Preferred output not connected — pick one"
+        } else if AudioGuardEngine.shared.guardedDeviceUIDs.isEmpty {
+            statusTitle = "⚪ AudioGuard: No Drivers Guarded"
         } else {
             statusTitle = "🟢 AudioGuard: Active & Guarding"
         }
@@ -1440,6 +1448,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func setPreferredInput(_ sender: NSMenuItem) {
         if let uid = sender.representedObject as? String {
             AudioGuardEngine.shared.preferredInputUID = uid
+            if AudioGuardEngine.shared.isGuarded(uid: uid) {
+                AudioGuardEngine.shared.toggleGuarded(uid: uid)
+            }
             updateMenu()
         }
     }

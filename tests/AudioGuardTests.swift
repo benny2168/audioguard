@@ -102,6 +102,203 @@ struct AudioGuardTestRunner {
             check(ordered.isEmpty, "Empty outputs should return empty candidates")
         }
 
+        // MARK: - Startup Defaults Resolution Tests (First-Run & Migration)
+        let jumpOut = makeDevice(
+            id: 10,
+            name: "Jump Desktop Audio",
+            uid: "com.p5sys.jump.audio.driver_v001",
+            isOutput: true,
+            isInput: true
+        )
+        let jumpMic = makeDevice(
+            id: 11,
+            name: "Jump Desktop Microphone",
+            uid: "com.p5sys.jump.audio.mic_v001",
+            isOutput: true,
+            isInput: true
+        )
+        let hdmiOut = makeDevice(id: 12, name: "ROG PG248Q", uid: "HDMI-Display-UID")
+        let builtInSpeakers = makeDevice(id: 13, name: "Mac mini Speakers", uid: "BuiltInSpeakerDevice")
+        let blackHole = makeDevice(id: 14, name: "BlackHole 2ch", uid: "BlackHole2ch_UID")
+
+        // 1. Fresh install (empty defaults) over Jump Desktop: guards both Jump drivers and picks Built-in Speakers, never Jump
+        do {
+            let resolved = StartupDefaultsResolver.resolve(
+                StartupDefaultsInput(
+                    devices: [hdmiOut, builtInSpeakers, jumpMic, jumpOut],
+                    currentDefaultOutput: jumpOut,
+                    savedGuardedUIDs: nil,
+                    savedPreferredOutputUID: nil,
+                    savedLastNonVirtualOutputUID: nil,
+                    hiddenOutputUIDs: [],
+                    hasCleanedUpGuardedDefaultsV131: false,
+                    hasRepairedBrokenFirstRunV1310: false
+                )
+            )
+            let expectedGuarded: Set<String> = [jumpOut.uid, jumpMic.uid]
+            check(resolved.persistedGuardedUIDs == expectedGuarded, "Fresh install must guard both Jump Desktop drivers")
+            check(resolved.preferredOutputUID == builtInSpeakers.uid, "Fresh install over Jump must pick BuiltInSpeakerDevice as preferred output")
+            check(resolved.lastNonVirtualOutputUID == builtInSpeakers.uid, "Fresh install must set real speaker as lastNonVirtualOutputUID")
+            check(resolved.hasCleanedUpGuardedDefaultsV131 && resolved.hasRepairedBrokenFirstRunV1310, "Startup flags must be marked complete")
+        }
+
+        // 2. Fresh install when current output is already a real external device: keeps current real output
+        do {
+            let resolved = StartupDefaultsResolver.resolve(
+                StartupDefaultsInput(
+                    devices: [hdmiOut, builtInSpeakers, headphones, jumpOut],
+                    currentDefaultOutput: headphones,
+                    savedGuardedUIDs: nil,
+                    savedPreferredOutputUID: nil,
+                    savedLastNonVirtualOutputUID: nil,
+                    hiddenOutputUIDs: [],
+                    hasCleanedUpGuardedDefaultsV131: false,
+                    hasRepairedBrokenFirstRunV1310: false
+                )
+            )
+            check(resolved.persistedGuardedUIDs == [jumpOut.uid], "Jump driver should be guarded")
+            check(resolved.preferredOutputUID == headphones.uid, "Current real output should become preferredOutputUID")
+        }
+
+        // 3. Fresh install when current output is unguarded virtual (Loopback/BlackHole) and no BuiltInSpeakerDevice exists: picks first real output
+        do {
+            let resolved = StartupDefaultsResolver.resolve(
+                StartupDefaultsInput(
+                    devices: [blackHole, loopback, hdmiOut, headphones, jumpOut],
+                    currentDefaultOutput: loopback,
+                    savedGuardedUIDs: nil,
+                    savedPreferredOutputUID: nil,
+                    savedLastNonVirtualOutputUID: nil,
+                    hiddenOutputUIDs: [],
+                    hasCleanedUpGuardedDefaultsV131: false,
+                    hasRepairedBrokenFirstRunV1310: false
+                )
+            )
+            check(resolved.preferredOutputUID == hdmiOut.uid, "Must pick first real output and never a virtual device on first run")
+            check(resolved.lastNonVirtualOutputUID == hdmiOut.uid, "lastNonVirtualOutputUID must not be virtual")
+        }
+
+        // 4. Fresh install when only virtual devices exist: preferredOutputUID remains nil (never virtual/Jump)
+        do {
+            let resolved = StartupDefaultsResolver.resolve(
+                StartupDefaultsInput(
+                    devices: [jumpOut, jumpMic, loopback, blackHole],
+                    currentDefaultOutput: jumpOut,
+                    savedGuardedUIDs: nil,
+                    savedPreferredOutputUID: nil,
+                    savedLastNonVirtualOutputUID: nil,
+                    hiddenOutputUIDs: [],
+                    hasCleanedUpGuardedDefaultsV131: false,
+                    hasRepairedBrokenFirstRunV1310: false
+                )
+            )
+            check(resolved.persistedGuardedUIDs == [jumpOut.uid, jumpMic.uid], "Jump drivers should still be guarded")
+            check(resolved.preferredOutputUID == nil, "preferredOutputUID must be nil rather than picking a virtual/Jump device")
+        }
+
+        // 5. One-time repair of broken v1.3.1–v1.3.9 install (empty guarded array + Jump saved as preferredOutputUID)
+        do {
+            let resolved = StartupDefaultsResolver.resolve(
+                StartupDefaultsInput(
+                    devices: [hdmiOut, builtInSpeakers, jumpMic, jumpOut],
+                    currentDefaultOutput: jumpOut,
+                    savedGuardedUIDs: [],
+                    savedPreferredOutputUID: jumpOut.uid,
+                    savedLastNonVirtualOutputUID: jumpOut.uid,
+                    hiddenOutputUIDs: [],
+                    hasCleanedUpGuardedDefaultsV131: true,
+                    hasRepairedBrokenFirstRunV1310: false
+                )
+            )
+            check(resolved.persistedGuardedUIDs == [jumpOut.uid, jumpMic.uid], "Broken v1.3.1-v1.3.9 empty guarded list must be repaired")
+            check(resolved.preferredOutputUID == builtInSpeakers.uid, "Broken Jump preferredOutputUID must be replaced with BuiltInSpeakerDevice")
+            check(resolved.lastNonVirtualOutputUID == builtInSpeakers.uid, "Broken Jump lastNonVirtualOutputUID must be replaced with BuiltInSpeakerDevice")
+        }
+
+        // 6. After v1.3.10 repair, intentional user choices (empty guarded list or virtual Loopback preferred output) are preserved
+        do {
+            let resolved = StartupDefaultsResolver.resolve(
+                StartupDefaultsInput(
+                    devices: [builtInSpeakers, loopback, jumpOut],
+                    currentDefaultOutput: builtInSpeakers,
+                    savedGuardedUIDs: [],
+                    savedPreferredOutputUID: loopback.uid,
+                    savedLastNonVirtualOutputUID: builtInSpeakers.uid,
+                    hiddenOutputUIDs: [],
+                    hasCleanedUpGuardedDefaultsV131: true,
+                    hasRepairedBrokenFirstRunV1310: true
+                )
+            )
+            check(resolved.persistedGuardedUIDs == [], "User's intentional empty guarded list after v1.3.10 must be preserved")
+            check(resolved.preferredOutputUID == loopback.uid, "User's explicit virtual preferred output (Loopback) must be preserved")
+        }
+
+        // 7. Legacy pre-v1.3.1 upgrade strips auto-added non-Jump drivers while keeping Jump guarded
+        do {
+            let resolved = StartupDefaultsResolver.resolve(
+                StartupDefaultsInput(
+                    devices: [builtInSpeakers, blackHole, loopback, jumpOut],
+                    currentDefaultOutput: builtInSpeakers,
+                    savedGuardedUIDs: [jumpOut.uid, blackHole.uid, "com.audinate.dante.dvs"],
+                    savedPreferredOutputUID: builtInSpeakers.uid,
+                    savedLastNonVirtualOutputUID: builtInSpeakers.uid,
+                    hiddenOutputUIDs: [],
+                    hasCleanedUpGuardedDefaultsV131: false,
+                    hasRepairedBrokenFirstRunV1310: false
+                )
+            )
+            check(resolved.persistedGuardedUIDs == [jumpOut.uid], "Legacy v1.3.1 migration must strip BlackHole/Dante and keep Jump")
+        }
+
+        // 8. End-to-end UserDefaults round-trip: fresh suite -> resolved defaults -> second launch preserves state
+        do {
+            let suiteName = "com.benabraham.AudioGuard.unit-test.\(UUID().uuidString)"
+            if let suite = UserDefaults(suiteName: suiteName) {
+                defer { suite.removePersistentDomain(forName: suiteName) }
+
+                check(suite.stringArray(forKey: "guardedDeviceUIDs") == nil, "Unset key must read as nil")
+                let firstLaunch = StartupDefaultsResolver.resolve(
+                    StartupDefaultsInput(
+                        devices: [hdmiOut, builtInSpeakers, jumpMic, jumpOut],
+                        currentDefaultOutput: jumpOut,
+                        savedGuardedUIDs: suite.stringArray(forKey: "guardedDeviceUIDs"),
+                        savedPreferredOutputUID: suite.string(forKey: "preferredOutputUID"),
+                        savedLastNonVirtualOutputUID: suite.string(forKey: "lastNonVirtualOutputUID"),
+                        hiddenOutputUIDs: [],
+                        hasCleanedUpGuardedDefaultsV131: suite.bool(forKey: "hasCleanedUpGuardedDefaultsV131"),
+                        hasRepairedBrokenFirstRunV1310: suite.bool(forKey: "hasRepairedBrokenFirstRunV1310")
+                    )
+                )
+                if let guarded = firstLaunch.persistedGuardedUIDs {
+                    suite.set(Array(guarded), forKey: "guardedDeviceUIDs")
+                }
+                suite.set(firstLaunch.preferredOutputUID, forKey: "preferredOutputUID")
+                suite.set(firstLaunch.lastNonVirtualOutputUID, forKey: "lastNonVirtualOutputUID")
+                suite.set(firstLaunch.hasCleanedUpGuardedDefaultsV131, forKey: "hasCleanedUpGuardedDefaultsV131")
+                suite.set(firstLaunch.hasRepairedBrokenFirstRunV1310, forKey: "hasRepairedBrokenFirstRunV1310")
+
+                check(Set(suite.stringArray(forKey: "guardedDeviceUIDs") ?? []) == [jumpOut.uid, jumpMic.uid], "UserDefaults must persist both Jump UIDs")
+                check(suite.string(forKey: "preferredOutputUID") == builtInSpeakers.uid, "UserDefaults must persist BuiltInSpeakerDevice")
+
+                // Simulate user unchecking all guarded drivers after first run
+                suite.set([String](), forKey: "guardedDeviceUIDs")
+                check(suite.stringArray(forKey: "guardedDeviceUIDs") == [], "Empty array in UserDefaults must read as [] not nil")
+                let secondLaunch = StartupDefaultsResolver.resolve(
+                    StartupDefaultsInput(
+                        devices: [hdmiOut, builtInSpeakers, jumpMic, jumpOut],
+                        currentDefaultOutput: builtInSpeakers,
+                        savedGuardedUIDs: suite.stringArray(forKey: "guardedDeviceUIDs"),
+                        savedPreferredOutputUID: suite.string(forKey: "preferredOutputUID"),
+                        savedLastNonVirtualOutputUID: suite.string(forKey: "lastNonVirtualOutputUID"),
+                        hiddenOutputUIDs: [],
+                        hasCleanedUpGuardedDefaultsV131: suite.bool(forKey: "hasCleanedUpGuardedDefaultsV131"),
+                        hasRepairedBrokenFirstRunV1310: suite.bool(forKey: "hasRepairedBrokenFirstRunV1310")
+                    )
+                )
+                check(secondLaunch.persistedGuardedUIDs == [], "Second launch must preserve user's empty guarded list")
+            }
+        }
+
         // MARK: - Release Metadata & Checksum Parsing Tests
         do {
             let validJSON = """

@@ -1,5 +1,11 @@
 # Change Tracker
 
+## 2026-12-29 - Version 1.3.10: Fix First-Run Guarded Drivers & Real Preferred Output Selection
+- **Refs:** #14 (`[AUD-011]`)
+- **Root Cause:** In `AudioGuardEngine.start()`, the v1.3.1 cleanup migration ran before first-run `guardedDeviceUIDs` seeding, persisting an empty `[]` on clean installs so Jump Desktop drivers were never guarded; `preferredOutputUID` initialization then accepted the active unguarded Jump virtual output instead of a real hardware output.
+- **Fix (#14):** Extracted startup defaults and migration logic into `StartupDefaultsResolver` in `src/AudioGuardLogic.swift` so clean installs guard Jump Desktop drivers first, never pick a virtual or Jump device as initial `preferredOutputUID` (preferring current real output → `BuiltInSpeakerDevice` → first real output), repair broken v1.3.1–v1.3.9 empty-guarded/Jump-preferred defaults once, poll guarded devices immediately on `start()`, and show `"⚪ AudioGuard: No Drivers Guarded"` when `guardedDeviceUIDs` is empty.
+- **Validation:** `./tests/run_tests.sh` (including 8 new startup/migration & `UserDefaults` tests), `./build.sh`, `codesign -v`, `audit-security.mjs`, `audit-pii.mjs`, and GitHub Release `v1.3.10` verification passed.
+
 ## 2026-12-26 - Version 1.3.9: Remove CoreAudio Volume/Mute Listeners via C Proc API
 - **Refs:** #9 (`[AUD-006]`)
 - **Root Cause:** `AudioObjectRemovePropertyListenerBlock` does not remove Swift closures stored in `volumeListenerBlock`/`muteListenerBlock` because Swift re-bridges the closure on each call, causing duplicate listeners to pile up on every output switch.
