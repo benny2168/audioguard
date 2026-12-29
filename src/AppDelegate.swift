@@ -85,8 +85,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let targetDev = allDevices.first { $0.uid == targetUID && $0.isOutput }
         let preferredMissing = (targetUID != nil && targetDev == nil)
         let restoreTitle: String
+        var isOnPreferred = false
         if let targetDev = targetDev {
-            restoreTitle = "⚡ Switch to Preferred Audio (\(targetDev.name))"
+            if let currentOut = AudioManager.shared.getDefaultOutputDevice(), currentOut.uid == targetDev.uid {
+                restoreTitle = "✓ On Preferred Audio (\(targetDev.name))"
+                isOnPreferred = true
+            } else {
+                restoreTitle = "⚡ Switch to Preferred Audio (\(targetDev.name))"
+            }
         } else if let fallback = AudioGuardEngine.shared.fallbackOutputDevice(from: allDevices) {
             restoreTitle = preferredMissing
                 ? "⚡ Switch to Fallback Audio (\(fallback.name) — Preferred disconnected)"
@@ -94,8 +100,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             restoreTitle = "⚡ Switch to Preferred Audio (Not Connected)"
         }
-        let restoreItem = NSMenuItem(title: restoreTitle, action: #selector(restoreNow), keyEquivalent: "r")
-        restoreItem.target = self
+        let restoreItem = NSMenuItem(
+            title: restoreTitle,
+            action: isOnPreferred ? nil : #selector(restoreNow),
+            keyEquivalent: isOnPreferred ? "" : "r"
+        )
+        restoreItem.target = isOnPreferred ? nil : self
+        restoreItem.isEnabled = !isOnPreferred
         menu.addItem(restoreItem)
         
         menu.addItem(NSMenuItem.separator())
@@ -200,6 +211,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let prefInMenu = NSMenu()
         let fallbackInDevices = inDevices.filter { !AudioGuardEngine.shared.isHiddenInput(uid: $0.uid) }
         let currentPrefIn = AudioGuardEngine.shared.preferredInputUID
+        let noneInItem = NSMenuItem(title: "None", action: #selector(setPreferredInput(_:)), keyEquivalent: "")
+        noneInItem.target = self
+        noneInItem.representedObject = nil
+        if currentPrefIn == nil { noneInItem.state = .on }
+        prefInMenu.addItem(noneInItem)
+        prefInMenu.addItem(NSMenuItem.separator())
         for dev in fallbackInDevices {
             let iconPrefix = dev.isVirtual ? "📡 " : "🎙️ "
             let item = NSMenuItem(title: "\(iconPrefix)\(dev.name)", action: #selector(setPreferredInput(_:)), keyEquivalent: "")
@@ -421,8 +438,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             if AudioGuardEngine.shared.isGuarded(uid: uid) {
                 AudioGuardEngine.shared.toggleGuarded(uid: uid)
             }
-            updateMenu()
+        } else {
+            AudioGuardEngine.shared.preferredInputUID = nil
         }
+        updateMenu()
     }
     
     @objc func toggleGuardedDevice(_ sender: NSMenuItem) {

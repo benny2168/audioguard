@@ -1,5 +1,14 @@
 # Change Tracker
 
+## 2026-12-29 - Version 1.3.14: Menu Polish & Modularize src/main.swift
+- **Refs:** #21 (`[AUD-018]`), #22 (`[AUD-019]`), #23 (`[AUD-020]`)
+- **Fix (#22):** Split `src/main.swift` (1,639 lines) into `src/AudioManager.swift`, `src/VolumeHUD.swift`, `src/AudioGuardEngine.swift`, `src/UpdateManager.swift`, `src/AppDelegate.swift`, and `src/main.swift` (entry point) in a dedicated behavior-preserving commit.
+- **Root Cause (#21):** `AppDelegate.updateMenu()` always rendered `"⚡ Switch to Preferred Audio (...)"` as enabled with `⌘R` even when the current default output already matched `preferredOutputUID`.
+- **Fix (#21):** When `currentOut.uid == targetDev.uid`, `updateMenu()` now shows `"✓ On Preferred Audio (<name>)"` disabled with no action/shortcut.
+- **Root Cause (#23):** `Preferred Fallback Input` submenu only listed input devices and `setPreferredInput(_:)` ignored `nil`, so a chosen preferred input could never be cleared back to `nil`.
+- **Fix (#23):** Added a `"None"` item (checked when `preferredInputUID == nil`) at the top of `Preferred Fallback Input` and updated `setPreferredInput(_:)` to clear `preferredInputUID = nil` when selected.
+- **Validation:** `./tests/run_tests.sh` and `./build.sh` passed.
+
 ## 2026-12-29 - Version 1.3.13: Honor Menu-Chosen Guarded Devices, Per-Channel Mute/Listeners & Repair Notice
 - **Refs:** #18 (`[AUD-015]`), #19 (`[AUD-016]`), #20 (`[AUD-017]`)
 - **Root Cause (#18):** `selectOutputDevice` and `selectInputDevice` set the system default device without recording that the user chose it in AudioGuard's menu, so `handleDefaultOutputChange` / `handleDefaultInputChange` (after 0.2 s) and `pollGuardedDevices` (after 1.5 s) treated an idle menu-selected guarded driver as an unwanted macOS fallback; additionally, output and input shared a single `endedSessionSuppressedUIDs` set that `handleDefaultOutputChange` wiped on any unguarded output switch.
